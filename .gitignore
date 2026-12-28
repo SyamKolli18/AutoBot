@@ -1,0 +1,43 @@
+# secrets and private data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.data/
+backups/
+*.dump
+frontend/e2e/.auth/
+
+# dependencies and builds
+.venv/
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# more private or local files
+*.p12
+*.pfx
+*.crt
+*.sqlite*
+*.sql.gz
+*.bak
+*.tmp
+.env.local
+.claude/settings.local.json
+frontend/coverage/
+backend/.coverage
+frontend/.vite/
+frontend/artifacts/

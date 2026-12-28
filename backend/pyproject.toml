@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --tb=short"
+
+[tool.ruff]
+line-length = 220
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E9", "B"]
+ignore = ["B008", "B904"]

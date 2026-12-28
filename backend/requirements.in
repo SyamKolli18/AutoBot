@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+pydantic[email]
+pydantic-settings
+httpx
+psycopg[binary,pool]
+argon2-cffi
+cryptography
+pyotp
+segno
+python-multipart
+tzdata
