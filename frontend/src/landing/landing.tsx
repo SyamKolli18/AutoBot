@@ -105,6 +105,8 @@ function Story() {
       if (i === -1) i = centers.length;
       progress.current = i === 0 ? 0 : i === centers.length ? centers.length - 1 : i - 1 + (y - centers[i - 1]) / (centers[i] - centers[i - 1]);
       setReading(progress.current > 0.5);
+      // The scene reports its own step. A still picture cannot, so the reading position decides.
+      if (box.current?.querySelector("[data-scene=still]")) setStage(Math.max(0, Math.round(progress.current) - 1) as Stage);
     };
     const f = () => { frame ||= requestAnimationFrame(measure); };
     measure();

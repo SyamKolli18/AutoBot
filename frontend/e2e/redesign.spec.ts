@@ -1,5 +1,5 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { automation, person } from "./helpers";
 
@@ -65,6 +65,20 @@ test.describe("public page", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       expect(problems).toEqual([]);
     });
+
+  test("a computer without a graphics card gets the still picture and stays quick", async ({ channel, baseURL }) => {
+    const browser = await chromium.launch({ channel, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+    try {
+      const page = await browser.newPage({ baseURL });
+      await quiet(page); await page.goto("/login");
+      await page.getByLabel("Email address").fill("typed at once");
+      await expect(page.locator("canvas")).toHaveCount(0);
+      await page.goto("/welcome");
+      await expect(page.locator("[data-scene=still] img")).toBeVisible();
+      await page.getByRole("heading", { name: "The lock asks Instagram" }).evaluate((e) => e.scrollIntoView({ block: "center" }));
+      await expect(page.locator("ol[aria-hidden] li", { hasText: "Verification" }).locator("> span").last()).toHaveClass(/font-medium/);
+    } finally { await browser.close(); }
+  });
 
   test("private pages stay closed and lead to the sign-in", async ({ page }) => {
     await quiet(page); await page.goto("/analytics");

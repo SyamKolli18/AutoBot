@@ -6,12 +6,15 @@ import type { SceneProps, Stage } from "./core-scene";
 const Scene = lazy(() => import("./core-scene"));
 
 let supported: boolean | null = null;
+/** Browsers can draw 3D on the processor alone. That works, but freezes the page, and they do not always say so. */
+export const isSoftware = (renderer: string) => /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
 /** A real GPU context is needed. Asking costs one, so it is asked once and given back. */
 function webgl() {
   if (supported !== null) return supported;
   try {
     const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    supported = !!gl;
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    supported = !!gl && !isSoftware(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch { supported = false; }
   return supported;
@@ -30,7 +33,8 @@ export function CoreStage({ mode, progress, onStage, className }: { mode: SceneP
   const [seen, setSeen] = useState(true);
   const [awake, setAwake] = useState(!document.hidden);
   const [ready, setReady] = useState(false);
-  const live = !calm && webgl();
+  const [slow, setSlow] = useState(false);
+  const live = !calm && !slow && webgl();
   useEffect(() => {
     const o = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: "80px" });
     if (box.current) o.observe(box.current);
@@ -43,7 +47,7 @@ export function CoreStage({ mode, progress, onStage, className }: { mode: SceneP
     <div ref={box} className={cn("overflow-hidden", className)} data-scene={live ? (ready ? "live" : "loading") : "still"} aria-hidden>
       {live ? (
         <Guard fallback={still}><Suspense fallback={null}>
-          <div className={cn("absolute inset-0 transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}><Scene key={String(light)} mode={mode} progress={progress} onStage={onStage} light={light} visible={seen && awake} onReady={() => setReady(true)} /></div>
+          <div className={cn("absolute inset-0 transition-opacity duration-700", ready ? "opacity-100" : "opacity-0")}><Scene key={String(light)} mode={mode} progress={progress} onStage={onStage} light={light} visible={seen && awake} onReady={() => setReady(true)} onSlow={() => { supported = false; setSlow(true); }} /></div>
         </Suspense></Guard>
       ) : still}
     </div>

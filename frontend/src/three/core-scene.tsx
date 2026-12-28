@@ -13,6 +13,7 @@ export type SceneProps = {
   onStage?: (s: Stage) => void;
   light?: boolean;
   visible: boolean;
+  onSlow?: () => void;
   onReady?: () => void;
 };
 
@@ -217,7 +218,23 @@ function Director({ mode, progress, clock, onStage }: { mode: SceneProps["mode"]
   return null;
 }
 
-export default function CoreScene({ mode, progress, onStage, light, visible, onReady }: SceneProps) {
+/** Gives up when the device stays under 20 frames per second, after the resolution had time to drop. */
+function Watch({ onSlow }: { onSlow?: () => void }) {
+  const w = useRef({ frames: 0, time: 0, bad: 0, warm: 0 });
+  useFrame((_, delta) => {
+    const c = w.current;
+    if (delta > 2) return; // the tab was asleep
+    if (c.warm < 1) { c.warm += delta; return; }
+    c.frames++; c.time += delta;
+    if (c.time < 1.5) return;
+    c.bad = c.frames / c.time < 20 ? c.bad + 1 : 0;
+    c.frames = c.time = 0;
+    if (c.bad === 2) onSlow?.();
+  });
+  return null;
+}
+
+export default function CoreScene({ mode, progress, onStage, light, visible, onReady, onSlow }: SceneProps) {
   const clock = useRef<Clock>({ stage: 0, t: 0 });
   const [good, setGood] = useState(true);
   const phone = typeof innerWidth === "number" && innerWidth < 768;
@@ -225,6 +242,7 @@ export default function CoreScene({ mode, progress, onStage, light, visible, onR
     <Canvas frameloop={visible ? "always" : "never"} dpr={[1, phone ? 1.5 : 1.75]} camera={{ fov: 32, position: [0, 1, 11], near: 0.1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = light ? 1.12 : 1.05; onReady?.(); }} aria-hidden tabIndex={-1} style={{ position: "absolute", inset: 0 }}>
       <PerformanceMonitor onDecline={() => setGood(false)}><AdaptiveDpr /></PerformanceMonitor>
+      <Watch onSlow={onSlow} />
       <Studio light={light} />
       <directionalLight position={[3, 5, 6]} intensity={light ? 1.4 : 0.9} color="#fff3dc" />
       <Director mode={mode} progress={progress} clock={clock} onStage={onStage} />
