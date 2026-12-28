@@ -172,7 +172,7 @@ def test_own_and_irrelevant_comments_are_ignored(sim):
     with sim.ws.session() as db:
         from app.models import SimProfile
 
-        db.add(SimProfile(igsid=S.SIM_ACCOUNT_IG_ID, username="victorflow_demo", name="me"))
+        db.add(SimProfile(igsid=S.SIM_ACCOUNT_IG_ID, username="autobot_demo", name="me"))
     sim.comment(S.SIM_ACCOUNT_IG_ID)
     sim.comment(FOLLOWER, "nice video")
     with sim.ws.session() as db:

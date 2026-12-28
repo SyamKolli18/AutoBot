@@ -1,6 +1,6 @@
 # Implementation status
 
-26 December 2026, version 1.0.0. Everything that can be built without the owner's accounts is built. **It is not complete until the live tests below have passed.**
+28 December 2026, version 1.1.0-beta.1. Everything that can be built without the owner's accounts is built. **It is not complete until the live tests below have passed.**
 
 ## Built
 
@@ -17,7 +17,9 @@
 | Dashboard, analytics, activity, health, settings | PASS |
 | Queue, outbox, retries, crash recovery, emergency stop | PASS |
 | Windows start, stop, setup, backup and restore | PASS |
-| Docker, Render Blueprint, GitHub workflow | Written. NOT TESTED |
+| Docker image, GitHub workflow | PASS in GitHub Actions |
+| Render Blueprint | Written. NOT TESTED |
+| Public page, 3D scene, new interface | PASS |
 
 ## Left for the owner
 
@@ -36,7 +38,7 @@ These come from documentation that is unclear or silent. The app has a fallback 
 | Do comment webhooks arrive? | Polling every 60 seconds |
 | Are button labels up to 20 characters accepted? | Shorten the label |
 | Does the insights permission work? | Views and reach stay empty |
-| Can the app be published without Business Verification? | Messages and taps cannot reach VictorFlow until it is verified |
+| Can the app be published without Business Verification? | Messages and taps cannot reach AutoBot until it is verified |
 
 ## Known limits
 

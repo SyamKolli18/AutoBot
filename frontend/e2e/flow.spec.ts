@@ -58,7 +58,7 @@ test("builds, checks, saves, publishes, exports and restores a flow on the canva
   const data = JSON.parse(await readFile((await file.path())!, "utf8"));
   expect(data.graph.nodes).toHaveLength(2);
   await page.locator("input[type=file]").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
-  await expect(page.getByText("This file is not a VictorFlow automation.")).toBeVisible();
+  await expect(page.getByText("This file is not an AutoBot automation.")).toBeVisible();
   data.graph.nodes = data.graph.nodes.slice(0, 1); data.graph.edges = [];
   await page.locator("input[type=file]").setInputFiles({ name: "y.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(data)) });
   await expect(nodes).toHaveCount(1);

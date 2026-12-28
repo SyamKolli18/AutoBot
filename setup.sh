@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs VictorFlow on macOS or Linux. Safe to run again. Then: backend/.venv/bin/python scripts/serve.py --open
+# Installs AutoBot on macOS or Linux. Safe to run again. Then: backend/.venv/bin/python scripts/serve.py --open
 set -e
 cd "$(dirname "$0")"
 command -v node >/dev/null || { echo "Install Node.js LTS first: https://nodejs.org"; exit 1; }

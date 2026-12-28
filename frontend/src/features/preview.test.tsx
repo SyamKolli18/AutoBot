@@ -2,8 +2,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Wizard } from "@/lib/types";
-import { previewGraph } from "@/pages/automation-wizard";
-import { ConversationPreview, walk } from "./preview";
+import { previewGraph } from "@/features/preview-graph";
+import { ConversationPreview, trace, walk } from "./preview";
 
 const w: Wizard = {
   trigger: "comment", media_scope: "all", media_ids: [], match: "whole_word", keywords: ["PROMPT"], excluded: [], public_reply_enabled: true, public_replies: ["Check your DM!"], opening_text: "Hello", opening_button: "GET PROMPT", opening_fallback: "Reply GET",
@@ -18,6 +18,13 @@ describe("conversation preview", () => {
   it.each(["never", "error"] as const)("never sends the resource when the check is %s", (s) => expect(texts(w, s)).not.toContain("Here it is"));
   it("skips the check when following is optional", () => expect(texts({ ...w, require_follow: false }, "never")).toContain("Here it is"));
   it("starts a DM automation without a private reply", () => expect(texts({ ...w, trigger: "dm" }, "follower")).not.toContain("Hello"));
+  it("follows the branch that Instagram's answer opens", () => {
+    const g = previewGraph(w), path = trace(g, "never").path, type = (id: string) => g.nodes.find((n) => n.id === id)?.type;
+    expect(path[0].handle).toBe("out");
+    expect(path.filter((h) => type(h.node) === "action.verify_follower").every((h) => h.handle === "not_following" || h.handle === null || h.handle === "limit")).toBe(true);
+    expect(path.some((h) => type(h.node) === "action.send_resource")).toBe(false);
+    expect(trace(g, "follower").path.at(-1)).toMatchObject({ handle: null });
+  });
   it("switches between people", async () => {
     render(<ConversationPreview graph={previewGraph(w)} />);
     expect(screen.getByText("Here it is")).toBeInTheDocument();

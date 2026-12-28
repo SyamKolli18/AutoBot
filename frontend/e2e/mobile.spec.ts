@@ -3,11 +3,11 @@ import { automation, person } from "./helpers";
 
 test("nothing is cut off on a phone", async ({ page }) => {
   const a = await automation(page);
-  for (const path of ["/", "/automations", "/automations/new", `/automations/${a.id}`, `/automations/${a.id}/flow`, "/flow", "/accounts", "/media", "/inbox", "/contacts", "/resources", "/analytics", "/activity", "/health", "/settings", "/simulator"]) {
-    await page.goto(path);
+  for (const width of [412, 360]) for (const path of ["/", "/automations", "/automations/new", `/automations/${a.id}`, `/automations/${a.id}/flow`, "/flow", "/accounts", "/media", "/inbox", "/contacts", "/resources", "/analytics", "/activity", "/health", "/settings", "/simulator"]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(path);
     await expect(page.locator("#main").locator("h1, .react-flow__node").first()).toBeVisible();
     const extra = await page.evaluate(() => { const m = document.querySelector("#main")!; return Math.max(m.scrollWidth - m.clientWidth, document.documentElement.scrollWidth - innerWidth); });
-    expect(extra, `${path} scrolls sideways`).toBeLessThanOrEqual(1);
+    expect(extra, `${path} scrolls sideways at ${width}`).toBeLessThanOrEqual(1);
   }
 });
 

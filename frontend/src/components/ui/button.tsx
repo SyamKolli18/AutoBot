@@ -4,16 +4,16 @@ import { LoaderCircle } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-const styles = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0", {
+const styles = cva("inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium transition-[background-color,border-color,color,transform,box-shadow] active:scale-[0.97] disabled:opacity-45 disabled:active:scale-100 [&_svg]:size-4 [&_svg]:shrink-0", {
   variants: {
     variant: {
-      primary: "bg-gold text-on-gold hover:bg-[color-mix(in_srgb,var(--gold)_88%,white)]",
-      secondary: "border border-line-strong bg-card text-text hover:bg-raised",
+      primary: "bg-gold text-on-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:bg-champagne",
+      secondary: "border border-line-strong bg-raised/60 text-text shadow-card hover:bg-hover",
       ghost: "text-muted hover:bg-raised hover:text-text",
-      danger: "border border-bad/50 text-bad-ink hover:bg-bad/10",
+      danger: "border border-bad/45 text-bad-ink hover:bg-bad/10",
       solidDanger: "bg-[#c92a2a] text-white hover:bg-[#b02525]",
     },
-    size: { md: "h-10 px-4 text-sm", sm: "h-9 px-3 text-sm", icon: "size-10", iconSm: "size-9" },
+    size: { lg: "h-12 px-6 text-base", md: "h-10 px-4 text-sm", sm: "h-9 px-3 text-sm", icon: "size-10", iconSm: "size-9" },
   },
   defaultVariants: { variant: "secondary", size: "md" },
 });

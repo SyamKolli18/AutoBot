@@ -1,6 +1,6 @@
 # Privacy
 
-You are responsible for the data of the people who write to you. VictorFlow gives you the tools. This is not legal advice.
+You are responsible for the data of the people who write to you. AutoBot gives you the tools. This is not legal advice.
 
 ## What is stored
 
@@ -17,7 +17,7 @@ Change the periods in **Settings › Keep data for**. IP addresses of visitors w
 
 ## Requests from people
 
-| Request | In VictorFlow |
+| Request | In AutoBot |
 | --- | --- |
 | Stop messaging me | They write **STOP**. It works at once, for all automations |
 | What do you have about me? | **Contacts** › person › **Export data** |
@@ -27,7 +27,7 @@ Backups still contain deleted people until you delete those backups.
 
 ## Pages for Meta
 
-VictorFlow serves `/privacy`, a short policy, and `/data-deletion`, instructions and the status of a request. Use them in the Meta dashboard. If you want your own policy, publish the template below on your website and enter that address instead.
+AutoBot serves `/privacy`, a short policy, and `/data-deletion`, instructions and the status of a request. Use them in the Meta dashboard. If you want your own policy, publish the template below on your website and enter that address instead.
 
 ## Policy template
 

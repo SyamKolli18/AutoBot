@@ -1,16 +1,17 @@
 import { ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleDashed, CirclePause, CircleX, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { motion } from "framer-motion";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn, num } from "@/lib/utils";
 import { Button } from "./button";
 
-export const Card = ({ className, ...p }: ComponentProps<"section">) => <section className={cn("rounded-2xl border border-line bg-card", className)} {...p} />;
+export const Card = ({ className, ...p }: ComponentProps<"section">) => <section className={cn("rounded-2xl border border-line bg-card shadow-card", className)} {...p} />;
 
 export function PageHeader({ title, description, children }: { title: string; description?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-muted">{description}</p>}
+        <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.85rem]">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-pretty text-muted">{description}</p>}
       </div>
       {children && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{children}</div>}
     </header>
@@ -38,15 +39,15 @@ export function Status({ value }: { value: string }) {
   return <Badge tone={tone} icon={icon}>{label}</Badge>;
 }
 
-export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn("animate-pulse rounded-lg bg-raised", className)} />;
+export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn("skeleton rounded-xl", className)} />;
 export const SkeletonRows = ({ rows = 5, className = "h-14" }: { rows?: number; className?: string }) => (
   <div role="status" aria-label="Loading" className="space-y-3">{Array.from({ length: rows }, (_, i) => <Skeleton key={i} className={className} />)}</div>
 );
 
 export function Empty({ icon, title, body, children }: { icon?: ReactNode; title: string; body: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
-      {icon && <div className="mb-4 text-copper-ink [&_svg]:size-8 [&_svg]:stroke-[1.5]">{icon}</div>}
+    <div className="flex flex-col items-center rounded-2xl border border-line bg-card px-6 py-14 text-center shadow-card">
+      {icon && <div className="mb-5 grid size-14 place-items-center rounded-2xl border border-line-strong bg-raised text-gold-ink [&_svg]:size-6 [&_svg]:stroke-[1.6]">{icon}</div>}
       <h2 className="text-lg font-semibold">{title}</h2>
       <div className="mt-1 max-w-md text-muted">{body}</div>
       {children && <div className="mt-5 flex flex-wrap justify-center gap-2">{children}</div>}
@@ -90,11 +91,13 @@ export function Pager({ page, size, total, onPage }: { page: number; size: numbe
 }
 
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {
+  const id = useId();
   return (
-    <div role="group" aria-label={label} className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-card p-1">
+    <div role="group" aria-label={label} className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-[11px] border border-line bg-card p-[3px]">
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("h-8 whitespace-nowrap rounded-md px-3 text-sm transition-colors", value === o.value ? "bg-raised font-medium text-text" : "text-muted hover:text-text")}>{o.label}</button>
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={cn("relative h-8 whitespace-nowrap rounded-lg px-3 text-sm max-[380px]:px-2 transition-colors", value === o.value ? "font-medium text-text" : "text-muted hover:text-text")}>
+          {value === o.value && <motion.span layoutId={id} className="absolute inset-0 rounded-lg border border-line-strong bg-raised" transition={{ type: "spring", stiffness: 520, damping: 42 }} />}<span className="relative">{o.label}</span>
+        </button>
       ))}
     </div>
   );

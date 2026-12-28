@@ -18,7 +18,7 @@ Kind = Literal[
 FRIENDLY = {
     "auth": "The Instagram access token is no longer valid. Reconnect the account.",
     "permission": "Instagram refused the request because a permission or access level is missing.",
-    "rate_limited": "Instagram's rate limit was reached. VictorFlow will wait and try again.",
+    "rate_limited": "Instagram's rate limit was reached. AutoBot will wait and try again.",
     "restricted": "Meta has restricted this account or app.",
     "window": "The 24-hour messaging window is closed. The person must message you first.",
     "consent": "Instagram needs the person to message you before their profile can be read.",
@@ -39,7 +39,7 @@ class ProviderError(Exception):
 
 
 def classify(status: int, body: dict, retry_after: int | None, is_write: bool) -> ProviderError:
-    """Map a Meta error response to a VictorFlow error kind."""
+    """Map a Meta error response to an AutoBot error kind."""
     err = body.get("error") if isinstance(body.get("error"), dict) else {}
     code = err.get("code", body.get("code"))
     sub = err.get("error_subcode")

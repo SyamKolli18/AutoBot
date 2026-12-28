@@ -1,3 +1,5 @@
+![AutoBot: Instagram Automation, Simplified](docs/assets/banner.png)
+
 # AutoBot
 
 ### Instagram Automation, Simplified.
@@ -20,17 +22,25 @@ Someone comments a keyword on a Reel. AutoBot answers the comment, opens a DM, a
 
 Doing that by hand does not scale. Doing it with a naive script sends duplicates, breaks Meta's messaging rules, or hands out the link to anyone who types "I followed". AutoBot treats it as what it is: a distributed workflow with an unreliable external API, where every message must be sent **once, to the right person, only when it is allowed**.
 
-> **v1.0.0-beta.1** is the original implementation. Its interface still carries the working title *VictorFlow*.
-
 ## Screenshots
+
+![Public page with a brushed-metal automation core in 3D](docs/assets/landing-page.png)
 
 | Dashboard | Flow builder |
 | --- | --- |
-| ![Dashboard with counters and a chart](docs/assets/v1.0/dashboard.webp) | ![Automation drawn as connected steps](docs/assets/v1.0/flow-builder.webp) |
+| ![Dashboard with counters, a chart and system status](docs/assets/dashboard.png) | ![A signal travelling through an automation](docs/assets/flow-builder.png) |
 | **Guided editor** | **Simulator** |
-| ![Form with a live chat preview](docs/assets/v1.0/automation-wizard.webp) | ![Simulated Reel and conversation](docs/assets/v1.0/instagram-simulator.webp) |
+| ![Form with a live chat preview](docs/assets/automation-wizard.png) | ![Two phones: the Reel and the conversation](docs/assets/instagram-simulator.png) |
+| **Analytics** | **On a phone** |
+| ![Rates, daily activity and a funnel](docs/assets/analytics.png) | ![Dashboard, simulator and inbox at phone size](docs/assets/mobile-preview.png) |
 
-All screenshots show simulated data.
+## Demo
+
+![Recording: an automation is built, a comment arrives, the follow is confirmed and the resource is delivered](docs/assets/demo.gif)
+
+Build an automation, comment `PROMPT`, get asked to follow, follow, receive the resource. A recording of the real application, with waiting time cut out.
+
+All pictures show **simulated** people and numbers. The first interface is kept in [docs/assets/v1.0](docs/assets/v1.0).
 
 ## Key features
 
@@ -38,9 +48,11 @@ All screenshots show simulated data.
 | --- | --- |
 | **Triggers** | Reel and post comments, DM keywords, story replies |
 | **Follower verification** | Uses Instagram's `is_user_follow_business` field. A tap or a typed claim is never proof. An unknown answer never releases the link |
-| **Flow builder** | Drag and drop canvas with branches, undo, versions, restore, JSON import and export |
+| **Flow builder** | Drag and drop canvas with branches, a signal you can watch travel, replay of real conversations, undo, versions, restore, JSON import and export |
 | **Guided editor** | 10 templates with a live preview of the chat |
 | **Simulator** | The same engine against a pretend Instagram, including failures, delays and duplicate webhooks |
+| **Public page** | Interactive 3D scene and a demo that runs in the browser, apart from all stored data |
+| **Interface** | Dark and light theme, `Ctrl+K` search, phone layout, reduced motion |
 | **People** | Inbox, contacts, tags, notes, opt-out words, data export and deletion |
 | **Reliability** | Transactional outbox, durable queue, retries, dead letters, crash recovery, emergency stop |
 | **Security** | Encrypted secrets and messages, two-factor sign-in, signed webhooks, audit log |
@@ -170,7 +182,8 @@ erDiagram
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic, HTTPX |
 | Database and queue | PostgreSQL. No Redis or message broker needed |
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, React Flow, Recharts |
-| Tests | Pytest, Vitest, Testing Library, Playwright |
+| 3D and motion | Three.js, React Three Fiber, Drei, Framer Motion |
+| Tests | Pytest, Vitest, Testing Library, Playwright, axe |
 | Delivery | Docker, Docker Compose, Render Blueprint, GitHub Actions |
 
 ## Engineering decisions
@@ -183,6 +196,7 @@ erDiagram
 | **Three follow states** | `UNKNOWN` is its own state. An API error is neither "following" nor "not following" |
 | **The gate is in the send step** | A badly wired flow still cannot release a protected resource |
 | **Two schemas, one engine** | Simulation runs the production code, but has no code path to the real Instagram |
+| **3D only where it explains** | The scene loads on the public page and the sign-in only. Without a graphics card, on a slow device or with reduced motion, a still picture takes its place |
 | **Immutable versions** | People in the middle of a conversation finish the version they started |
 
 ## Security
@@ -251,6 +265,8 @@ backend/app/meta       Instagram client and its simulated twin
 backend/app/api        REST endpoints
 backend/migrations     Alembic migrations
 frontend/src/pages     screens
+frontend/src/landing   public page and browser demo
+frontend/src/three     3D scene
 frontend/src/features  flow builder, previews, dialogs
 frontend/e2e           browser tests
 scripts                start, backup, secrets, packaging

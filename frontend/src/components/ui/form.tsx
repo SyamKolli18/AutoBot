@@ -4,7 +4,7 @@ import { Check, ChevronDown, X } from "lucide-react";
 import { cloneElement, isValidElement, useId, useState, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const box = "w-full rounded-lg border border-line-strong bg-bg px-3 text-sm text-text transition-colors hover:border-faint focus-visible:outline-2 aria-invalid:border-bad";
+const box = "w-full rounded-[10px] border border-line-strong bg-bg px-3 text-sm text-text transition-[border-color,box-shadow] hover:border-faint focus-visible:border-gold focus-visible:outline-2 aria-invalid:border-bad";
 
 export const Input = ({ className, ...p }: ComponentProps<"input">) => <input className={cn(box, "h-10", className)} {...p} />;
 export const Textarea = ({ className, ...p }: ComponentProps<"textarea">) => <textarea className={cn(box, "min-h-24 py-2.5 leading-relaxed", className)} {...p} />;
@@ -36,10 +36,10 @@ export function Select({ value, onChange, options, placeholder, className, id, .
         <ChevronDown className="size-4 shrink-0 text-faint" aria-hidden />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
-        <SelectPrimitive.Content position="popper" sideOffset={4} className="z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-lg border border-line-strong bg-raised shadow-xl">
+        <SelectPrimitive.Content position="popper" sideOffset={4} className="popover z-[70] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-xl border border-line-strong bg-raised shadow-pop">
           <SelectPrimitive.Viewport className="p-1">
             {options.map((o) => (
-              <SelectPrimitive.Item key={o.value} value={o.value || EMPTY} className="relative flex cursor-pointer items-center rounded-md py-2 pl-8 pr-3 text-sm outline-none data-[highlighted]:bg-line">
+              <SelectPrimitive.Item key={o.value} value={o.value || EMPTY} className="relative flex cursor-pointer items-center rounded-md py-2 pl-8 pr-3 text-sm outline-none data-[highlighted]:bg-hover">
                 <SelectPrimitive.ItemIndicator className="absolute left-2"><Check className="size-4 text-gold-ink" /></SelectPrimitive.ItemIndicator>
                 <SelectPrimitive.ItemText>{o.label}</SelectPrimitive.ItemText>
               </SelectPrimitive.Item>
@@ -61,7 +61,7 @@ export function Switch({ checked, onChange, label, hint, disabled }: { checked: 
       </div>
       <SwitchPrimitive.Root id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} aria-describedby={hint ? `${id}-h` : undefined}
         className="relative mt-0.5 h-6 w-11 shrink-0 rounded-full border border-line-strong bg-raised transition-colors data-[state=checked]:border-gold data-[state=checked]:bg-gold disabled:opacity-50">
-        <SwitchPrimitive.Thumb className="block size-4 translate-x-1 rounded-full bg-muted transition-transform data-[state=checked]:translate-x-[1.35rem] data-[state=checked]:bg-on-gold" />
+        <SwitchPrimitive.Thumb className="block size-4 translate-x-1 rounded-full bg-muted transition-transform duration-200 data-[state=checked]:translate-x-[1.35rem] data-[state=checked]:bg-on-gold" />
       </SwitchPrimitive.Root>
     </div>
   );

@@ -1,5 +1,7 @@
+import { motion } from "framer-motion";
 import { useState, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useCalm } from "@/lib/prefs";
 import { day, num } from "@/lib/utils";
 import { Card } from "./ui/display";
 import { Button } from "./ui/button";
@@ -12,7 +14,7 @@ const axis = { tick: { fill: "var(--muted)", fontSize: 12 }, tickLine: false, ax
 function Hover({ active, payload, label, series, format }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-line-strong bg-raised px-3 py-2 text-sm shadow-lg">
+    <div className="rounded-xl border border-line-strong bg-raised px-3 py-2 text-sm shadow-pop">
       <p className="mb-1 font-medium">{format(label)}</p>
       {series.map((s: Series) => (
         <p key={s.key} className="flex items-center gap-2 text-muted"><span className="h-0.5 w-3 rounded" style={{ background: s.color }} />{s.label}<span className="ml-auto pl-4 font-medium tabular-nums text-text">{num(payload[0].payload[s.key])}</span></p>
@@ -26,6 +28,7 @@ export function ChartCard({ title, note, rows, series, x = "date", kind = "line"
   title: string; note?: string; rows: Row[]; series: Series[]; x?: string; kind?: "line" | "bar" | "area"; height?: number; formatX?: (v: string) => string; action?: ReactNode;
 }) {
   const [table, setTable] = useState(false);
+  const draw = { isAnimationActive: !useCalm(), animationDuration: 650, animationEasing: "ease-out" as const };
   const empty = rows.every((r) => series.every((s) => !r[s.key]));
   const common = { data: rows, margin: { top: 8, right: 12, bottom: 0, left: -12 } };
   const shared = [
@@ -45,9 +48,9 @@ export function ChartCard({ title, note, rows, series, x = "date", kind = "line"
       ) : (
         <div className="relative" style={{ height }} role="img" aria-label={`${title}. Use “Show table” for the numbers.`}>
           <ResponsiveContainer width="100%" height="100%">
-            {kind === "bar" ? <BarChart {...common} barGap={2}>{shared}{series.map((s) => <Bar key={s.key} dataKey={s.key} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />)}</BarChart>
-              : kind === "area" ? <AreaChart {...common}>{shared}{series.map((s) => <Area key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} fill={s.color} fillOpacity={0.12} isAnimationActive={false} activeDot={{ r: 5 }} />)}</AreaChart>
-                : <LineChart {...common}>{shared}{series.map((s) => <Line key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} dot={rows.length < 3 ? { r: 4 } : false} activeDot={{ r: 5 }} isAnimationActive={false} />)}</LineChart>}
+            {kind === "bar" ? <BarChart {...common} barGap={2}>{shared}{series.map((s) => <Bar key={s.key} dataKey={s.key} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={28} {...draw} />)}</BarChart>
+              : kind === "area" ? <AreaChart {...common}>{shared}{series.map((s) => <Area key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} fill={s.color} fillOpacity={0.12} {...draw} activeDot={{ r: 5 }} />)}</AreaChart>
+                : <LineChart {...common}>{shared}{series.map((s) => <Line key={s.key} dataKey={s.key} stroke={s.color} strokeWidth={2} dot={rows.length < 3 ? { r: 4 } : false} activeDot={{ r: 5 }} {...draw} />)}</LineChart>}
           </ResponsiveContainer>
           {empty && <p className="absolute inset-0 grid place-items-center text-sm text-muted"><span className="rounded-lg bg-card px-3 py-1.5">Nothing recorded in this period</span></p>}
         </div>
@@ -65,7 +68,7 @@ export function Ranking({ title, rows, empty }: { title: string; empty: string; 
       {rows.length ? <ol className="space-y-3.5">{rows.map((r) => (
         <li key={r.key} className="text-sm">
           <div className="mb-1.5 flex items-center justify-between gap-3"><div className="min-w-0 flex-1 truncate">{r.label}</div><span className="shrink-0 text-muted"><span className="font-medium tabular-nums text-text">{num(r.value)}</span> {r.extra}</span></div>
-          <div className="h-1.5 rounded-full bg-raised"><div className="h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${(100 * r.value) / max}%` }} /></div>
+          <div className="h-1.5 rounded-full bg-raised"><motion.div className="h-full origin-left rounded-full bg-[var(--chart-1)]" style={{ width: `${(100 * r.value) / max}%` }} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }} /></div>
         </li>))}</ol> : <p className="py-6 text-center text-sm text-muted">{empty}</p>}
     </Card>
   );

@@ -10,46 +10,16 @@ import { Chips, Field, Input, Select, Switch, Textarea } from "@/components/ui/f
 import { usePublish, useTest } from "@/features/automation-actions";
 import { MediaPicker } from "@/features/media-picker";
 import { ConversationPreview } from "@/features/preview";
+import { previewGraph } from "@/features/preview-graph";
 import { ResourceSelect } from "@/features/resource-select";
 import { api } from "@/lib/api";
 import { useUnsaved } from "@/lib/unsaved";
 import { useSession } from "@/lib/session";
-import type { AccountsResponse, Automation, Graph, Wizard } from "@/lib/types";
+import type { AccountsResponse, Automation, Wizard } from "@/lib/types";
 import { plural } from "@/lib/utils";
 
 type Form = { name: string; priority: number; cooldown: number; w: Wizard };
 const MATCH = [["whole_word", "Whole word"], ["contains", "Contains"], ["exact", "Exact text"], ["starts_with", "Starts with"], ["any", "Any text"]].map(([value, label]) => ({ value, label }));
-
-/** Client copy of the wizard's flow, only used to draw the live preview. The server builds the real one. */
-export function previewGraph(w: Wizard): Graph {
-  const nodes: Graph["nodes"] = [], edges: Graph["edges"] = [];
-  const add = (id: string, type: string, config: Record<string, any> = {}) => nodes.push({ id, type, config, position: { x: 0, y: 0 } });
-  const link = (source: string, target: string, sourceHandle = "out") => edges.push({ source, target, sourceHandle });
-  let last = "t", handle = "out";
-  add("t", { comment: "trigger.comment", dm: "trigger.dm_keyword", story: "trigger.story_reply" }[w.trigger], { match: w.match, keywords: w.keywords });
-  if (w.trigger === "comment") {
-    add("o", "action.private_reply", { text: w.opening_text, button_label: w.opening_button }); link("t", "o");
-    add("p", "action.public_reply", { enabled: w.public_reply_enabled, variations: w.public_replies }); link("o", "p");
-    add("w", "action.wait_interaction", { accept_keywords: w.opening_keywords }); link("p", "w");
-    last = "w"; handle = "interaction";
-  }
-  if (w.collect_lead) {
-    add("c", "action.show_buttons", { text: w.lead_consent_text, buttons: [{ id: "yes", type: "postback", title: "YES, I AGREE" }, { id: "no", type: "postback", title: "NO THANKS" }] }); link(last, "c", handle);
-    add("q", "action.send_message", { text: w.lead_prompt_text }); link("c", "q", "btn:yes");
-    add("a", "action.wait_interaction", { accept_any_text: true }); link("q", "a");
-    last = "a"; handle = "interaction";
-  }
-  add("r", "action.send_resource", { text: w.resource_text, button_label: w.resource_button });
-  if (w.require_follow) {
-    add("v", "action.verify_follower"); link(last, "v", handle);
-    add("f", "action.request_follow", { text: w.follow_text, follow_label: w.follow_button, verify_label: w.verify_button });
-    add("v2", "action.verify_follower");
-    add("f2", "action.request_follow", { text: w.retry_text, follow_label: w.follow_button, verify_label: w.retry_button });
-    add("u", "action.show_buttons", { text: w.unknown_text, buttons: [{ id: "retry", type: "postback", title: w.unknown_button }] });
-    link("v", "r", "following"); link("v", "f", "not_following"); link("v", "u", "unknown"); link("f", "v2", "verify"); link("v2", "r", "following"); link("v2", "f2", "not_following"); link("v2", "u", "unknown"); link("f2", "v2", "verify"); link("u", "v", "btn:retry");
-  } else link(last, "r", handle);
-  return { nodes, edges };
-}
 
 function Text({ control, name, label, max, buttons, hint }: { control: Control<Form>; name: FieldPath<Form>; label: string; max?: number; buttons?: boolean; hint?: string }) {
   const limit = max ?? (buttons === false ? 1000 : 640);
@@ -123,7 +93,7 @@ function Editor({ initial }: { initial: Automation }) {
       </PageHeader>
       <nav aria-label="Sections" className="mb-5 flex gap-1 overflow-x-auto text-sm">{steps.map(([k, label]) => <a key={k} href={`#${k}`} className="whitespace-nowrap rounded-lg px-3 py-2 text-muted hover:bg-raised hover:text-text">{label}</a>)}</nav>
       {issues.some((i) => i.level === "error") && <div className="mb-5"><Notice tone="warn" title="Before you can publish"><ul className="list-disc pl-4">{issues.filter((i) => i.level === "error").map((i) => <li key={i.message}>{i.message}</li>)}</ul></Notice></div>}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0 space-y-6">
           <Section id="trigger" title="What starts it">
             <Controller control={control} name="w.trigger" render={({ field }) => <Field label="Trigger"><Select value={field.value} onChange={field.onChange} options={[{ value: "comment", label: "Someone comments" }, { value: "dm", label: "Someone sends a DM" }, { value: "story", label: "Someone replies to a story" }]} /></Field>} />

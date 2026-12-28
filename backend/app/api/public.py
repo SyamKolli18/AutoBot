@@ -124,8 +124,8 @@ _BOT = re.compile(r"(?i)bot|crawl|spider|preview|facebookexternalhit|facebookcat
 
 def _page(title: str, body: str, status: int = 200) -> HTMLResponse:
     return HTMLResponse(
-        f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>{title} · VictorFlow</title>"
-        "<style>body{font:16px/1.65 system-ui,sans-serif;background:#0a0a0a;color:#f5f0e8;margin:0;padding:48px 20px}main{max-width:680px;margin:auto}h1{color:#d4af37;font-size:28px;line-height:1.25}h2{font-size:18px;margin-top:32px}a{color:#d4af37}</style>"
+        f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=robots content=noindex><title>{title} · AutoBot</title>"
+        "<style>body{font:16px/1.65 system-ui,sans-serif;background:#070809;color:#f5f5f7;margin:0;padding:48px 20px}main{max-width:680px;margin:auto}h1{color:#d4af37;font-size:28px;line-height:1.25}h2{font-size:18px;margin-top:32px}a{color:#d4af37}</style>"
         f"<main><h1>{title}</h1>{body}</main></html>", status)
 
 

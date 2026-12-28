@@ -39,7 +39,7 @@ describe("app", () => {
   it("shows a failed sign-in and asks for the second factor when needed", async () => {
     signedOut(false);
     routes["/auth/login"] = () => [401, { error: { code: "invalid_credentials", message: "The email address or password is not correct." } }];
-    open();
+    open("/login");
     await userEvent.type(await screen.findByLabelText("Email address"), "o@example.com"); await userEvent.type(screen.getByLabelText("Password"), "wrong password");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("not correct");
@@ -47,6 +47,16 @@ describe("app", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Two-factor code" })).toBeInTheDocument();
   });
+  it("shows the public page to visitors, without asking for private data", async () => {
+    signedOut(false); localStorage.clear(); open();
+    await userEvent.click(await screen.findByRole("button", { name: "Skip intro" }, { timeout: 8000 }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Turn Conversations");
+    expect(screen.getByRole("link", { name: "Explore Demo" })).toHaveAttribute("href", "#demo");
+    expect(localStorage.getItem("vf-intro")).toBe("seen");
+    expect(calls.map(([p]) => p).filter((p) => !p.startsWith("/auth/"))).toEqual([]);
+    await userEvent.click(screen.getAllByRole("link", { name: "Sign In" })[0]);
+    expect(await screen.findByLabelText("Email address")).toBeInTheDocument();
+  }, 15_000);
   it("never invents numbers in live mode", async () => {
     routes["/auth/me"] = () => [200, owner]; routes["/accounts"] = () => [200, { items: [], app: {} }]; routes["/notifications"] = () => [200, { unread: 0, emergency_stop: false, items: [] }];
     open();

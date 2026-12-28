@@ -360,7 +360,7 @@ def export(automation_id: uuid.UUID, ws: WS) -> dict:
 def import_(body: Import, ws: WS, owner: Owner) -> dict:
     d = body.data
     if d.get("format") != "victorflow.automation" or not isinstance(d.get("graph"), dict):
-        raise AppError("This file is not a VictorFlow automation.", 422, "invalid_import")
+        raise AppError("This file is not an AutoBot automation.", 422, "invalid_import")
     try:
         wizard = Wizard.model_validate(d["wizard"]).model_dump() if d.get("wizard") else None
         settings = AutomationSettings.model_validate(d.get("settings") or {}).model_dump()

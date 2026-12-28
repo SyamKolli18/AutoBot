@@ -42,7 +42,7 @@ export function Accounts() {
   const sim = env === "sim";
   return (
     <>
-      <PageHeader title="Instagram Accounts" description="Uses the official Instagram API with Instagram Login. VictorFlow never asks for your Instagram password.">
+      <PageHeader title="Instagram Accounts" description="Uses the official Instagram API with Instagram Login. AutoBot never asks for your Instagram password.">
         {!sim && <><Button onClick={() => setTokenOpen(true)}><KeyRound />Use a token</Button><Button variant="primary" loading={connect.isPending} disabled={!app?.configured} onClick={() => connect.mutate()}><AtSign />Connect Instagram</Button></>}
       </PageHeader>
       <div className="space-y-6">
@@ -52,7 +52,7 @@ export function Accounts() {
         {q.error ? <ErrorState error={q.error} retry={q.refetch} /> : !q.data ? <SkeletonRows className="h-64" rows={1} /> : !q.data.items.length ? <Empty icon={<AtSign />} title="No account connected" body="You need an Instagram professional account (Business or Creator) that you own or manage." /> : q.data.items.map((a) => (
           <Card key={a.id}>
             <div className="flex flex-wrap items-center gap-4 border-b border-line p-5">
-              {a.profile_picture_url ? <img src={a.profile_picture_url} alt="" referrerPolicy="no-referrer" className="size-12 rounded-full" /> : <span className="grid size-12 place-items-center rounded-full bg-raised font-display text-lg font-semibold text-gold-ink">{a.username[0]?.toUpperCase()}</span>}
+              {a.profile_picture_url ? <img src={a.profile_picture_url} alt="" referrerPolicy="no-referrer" className="size-12 rounded-full" /> : <span className="grid size-12 place-items-center rounded-full bg-raised text-lg font-semibold text-gold-ink">{a.username[0]?.toUpperCase()}</span>}
               <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2 text-lg font-semibold">@{a.username}<Status value={a.status} />{a.paused && <Badge tone="warn">Automation paused</Badge>}</p><p className="text-sm text-muted">{[a.name, a.account_type?.replace("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase()), a.followers_count != null && `${num(a.followers_count)} followers`].filter(Boolean).join(", ")}</p></div>
               <div className="flex gap-2">
                 <Button size="sm" onClick={() => act.mutate({ a, action: a.paused ? "resume" : "pause" })}>{a.paused ? <Play /> : <Pause />}{a.paused ? "Resume" : "Pause"}</Button>

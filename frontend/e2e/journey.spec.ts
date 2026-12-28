@@ -41,7 +41,7 @@ test("builds an automation in the guided editor and plays the whole comment-to-l
   await expect(p.link).toHaveCount(0);
   await page.waitForTimeout(8500); // the check has a short cooldown
   await p.tap("I HAVE FOLLOWED"); // neither does a tap
-  await expect(page.getByText("Locked")).toBeVisible();
+  await expect(page.getByText("Locked", { exact: true })).toBeVisible();
   await expect(p.link).toHaveCount(0);
 
   await p.follow();

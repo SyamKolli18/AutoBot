@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { Badge, Empty, ErrorState, PageHeader, Pager, SkeletonRows, Status } from "@/components/ui/display";
 import { Input, Select } from "@/components/ui/form";
 import { Drawer } from "@/components/ui/overlay";
+import { Avatar } from "@/features/preview";
 import { ContactPanel } from "@/features/contact-panel";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -28,7 +29,7 @@ export function Contacts() {
       {list.error ? <ErrorState error={list.error} retry={list.refetch} /> : !list.data ? <SkeletonRows /> : !list.data.items.length ? <Empty icon={<Users />} title={f.q || f.status || f.tag ? "No contact matches" : "No contacts yet"} body={f.q || f.status || f.tag ? "Try other filters." : "The first person who triggers an automation or sends a message shows up here."} /> : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">{list.data.items.map((c) => (
           <li key={c.id}><button type="button" onClick={() => setParams({ open: c.id })} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 p-4 text-left text-sm hover:bg-raised/50 sm:px-5">
-            <span className="min-w-0 flex-1 basis-44"><span className="block truncate font-medium">{c.username ?? "Unknown person"}</span><span className="block truncate text-muted">{c.automation ? `${c.automation.name}: ${c.automation.status}` : "No automation"}</span></span>
+            <Avatar name={c.username ?? "?"} className="size-9 text-sm" /><span className="min-w-0 flex-1 basis-44"><span className="block truncate font-medium">{c.username ?? "Unknown person"}</span><span className="block truncate text-muted">{c.automation ? `${c.automation.name}: ${c.automation.status}` : "No automation"}</span></span>
             <span className="flex flex-wrap gap-1.5">{c.tags.slice(0, 3).map((t) => <Badge key={t}>{t}</Badge>)}{c.opted_out && <Status value="opted_out" />}{c.blocked && <Badge tone="bad">Blocked</Badge>}{c.automation_paused && <Badge tone="warn">Paused</Badge>}<Status value={c.follow_status} /></span>
             <span className="text-muted sm:w-28 sm:text-right">{ago(c.last_user_message_at)}</span></button></li>))}</ul>)}
       {list.data && <Pager page={f.page} size={25} total={list.data.total} onPage={(page) => setF({ ...f, page })} />}

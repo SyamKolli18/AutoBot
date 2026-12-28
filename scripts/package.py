@@ -1,4 +1,4 @@
-"""Build VictorFlow-GitHub-Ready.zip next to the project folder. Private and generated files are left out."""
+"""Build AutoBot-Premium-GitHub-Ready.zip next to the project folder. Private and generated files are left out."""
 from __future__ import annotations
 
 import re
@@ -21,7 +21,7 @@ def private_values() -> list[bytes]:
 
 
 def main() -> None:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "VictorFlow-GitHub-Ready.zip"
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "AutoBot-Premium-GitHub-Ready.zip"
     files = sorted(p for p in ROOT.rglob("*") if p.is_file() and not SKIP_DIRS & set(p.relative_to(ROOT).parts[:-1]) and not SKIP_FILES.search(p.name))
     secrets = private_values()
     leaks = [str(p.relative_to(ROOT)) for p in files if any(s in p.read_bytes() for s in secrets)]

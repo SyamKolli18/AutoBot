@@ -1,13 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import { Link } from "react-router-dom";
 import { z } from "zod";
-import { Logo } from "@/components/shell";
+import { Wordmark } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/display";
 import { Field, Input } from "@/components/ui/form";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { CoreStage } from "@/three/stage";
 
 const setupSchema = z.object({
   setup_token: z.string().trim().min(1, "Enter the setup token"), display_name: z.string().trim().min(1, "Enter your name"), email: z.email("Enter a valid email address"),
@@ -19,12 +23,16 @@ const codeSchema = z.object({ code: z.string().trim().min(6, "Enter the 6-digit 
 export function AuthPages() {
   const { phase } = useSession();
   return (
-    <main className="grid min-h-full place-items-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex items-center gap-3"><Logo className="size-12" /><div><p className="font-display text-2xl font-semibold leading-tight">VictorFlow</p><p className="text-sm text-muted">Automate. Connect. Grow.</p></div></div>
-        {phase === "setup" ? <Setup /> : phase === "mfa" ? <Mfa /> : <Login />}
-      </div>
-    </main>
+    <div className="grid min-h-full lg:grid-cols-[minmax(0,1.15fr)_minmax(27rem,1fr)]">
+      <aside className="relative hidden overflow-hidden border-r border-line bg-sidebar lg:block">
+        <CoreStage mode="core" className="absolute inset-0" />
+        <div className="absolute inset-x-10 bottom-10 max-w-md"><p className="text-3xl font-semibold leading-tight tracking-[-0.035em]">Only a confirmed follow opens the lock.</p><p className="mt-3 text-muted">Everything you store here is encrypted with your own key, on your own server.</p></div>
+      </aside>
+      <main className="flex flex-col px-5 py-6 sm:px-10">
+        <div className="flex items-center justify-between gap-4"><Link to="/welcome" aria-label="AutoBot, public page"><Wordmark /></Link>{phase === "login" && <Button asChild variant="ghost" size="sm"><Link to="/welcome"><ArrowLeft />Public page</Link></Button>}</div>
+        <div className="grid flex-1 place-items-center py-10"><motion.div key={phase} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }} className="w-full max-w-sm">{phase === "setup" ? <Setup /> : phase === "mfa" ? <Mfa /> : <Login />}</motion.div></div>
+      </main>
+    </div>
   );
 }
 
@@ -40,7 +48,7 @@ function useSubmit(path: string) {
 
 const Form = ({ title, text, error, children, onSubmit }: { title: string; text: string; error: Error | null; children: ReactNode; onSubmit: () => void }) => (
   <form noValidate onSubmit={(e) => { e.preventDefault(); onSubmit(); }} className="space-y-4">
-    <div><h1 className="text-xl font-semibold">{title}</h1><p className="mt-1 text-muted">{text}</p></div>
+    <div><h1 className="text-[1.75rem] font-semibold tracking-[-0.03em]">{title}</h1><p className="mb-7 mt-1.5 text-muted">{text}</p></div>
     {error && <ErrorState error={error} />}
     {children}
   </form>
@@ -51,7 +59,7 @@ function Setup() {
   const f = useForm({ resolver: zodResolver(setupSchema), defaultValues: { setup_token: "", display_name: "", email: "", password: "", repeat: "" } });
   const e = f.formState.errors;
   return (
-    <Form title="Create the owner account" text="VictorFlow has one owner. There is no public sign-up." error={error} onSubmit={f.handleSubmit(({ repeat: _, ...v }) => submit(v))}>
+    <Form title="Create the owner account" text="AutoBot has one owner. There is no public sign-up." error={error} onSubmit={f.handleSubmit(({ repeat: _, ...v }) => submit(v))}>
       <Field label="Setup token" hint="Copy SETUP_TOKEN from the .env file, or from your hosting dashboard." error={e.setup_token?.message}><Input autoComplete="off" spellCheck={false} {...f.register("setup_token")} /></Field>
       <Field label="Your name" error={e.display_name?.message}><Input autoComplete="name" {...f.register("display_name")} /></Field>
       <Field label="Email address" error={e.email?.message}><Input type="email" autoComplete="email" {...f.register("email")} /></Field>

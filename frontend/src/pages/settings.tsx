@@ -1,15 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { Copy, Palette, ShieldCheck, UserRound, Zap } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useTheme } from "@/components/shell";
+import { useEmergencyStop } from "@/components/shell";
+import { setMotion, setTheme, usePrefs, type Motion, type Theme } from "@/lib/prefs";
 import { Button } from "@/components/ui/button";
-import { Badge, Card, ErrorState, PageHeader, Segmented, SkeletonRows } from "@/components/ui/display";
-import { Chips, Field, Input, Select, Switch } from "@/components/ui/form";
+import { Badge, Card, ErrorState, PageHeader, Segmented, SkeletonRows, Status } from "@/components/ui/display";
+import { Chips, Field, Input, Select } from "@/components/ui/form";
 import { Dialog, useConfirm } from "@/components/ui/overlay";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useUnsaved } from "@/lib/unsaved";
-import { ago } from "@/lib/utils";
+import type { AccountsResponse } from "@/lib/types";
+import { ago, bytes, cn, when } from "@/lib/utils";
 
 type Prefs = {
   opening_dm_mode: string; comment_polling: string; comment_poll_seconds: number; private_replies_per_hour: number; contact_comment_cooldown_minutes: number; max_starts_per_contact_per_day: number; stop_keywords: string[]; start_keywords: string[];
@@ -19,9 +24,54 @@ type SessionRow = { id: string; ip: string | null; user_agent: string | null; la
 
 const Section = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => <Card className="space-y-5 p-5 sm:p-6"><div><h2 className="text-lg font-semibold">{title}</h2>{text && <p className="text-sm text-muted">{text}</p>}</div>{children}</Card>;
 
+type Tab = "automation" | "account" | "appearance" | "safety";
+const TABS: [Tab, string, ReactNode][] = [["automation", "Automation", <Zap />], ["account", "Your account", <UserRound />], ["appearance", "Appearance", <Palette />], ["safety", "Safety and backup", <ShieldCheck />]];
+
 export function SettingsPage() {
-  const [tab, setTab] = useState<"automation" | "account">("automation");
-  return <><PageHeader title="Settings" /><div className="mb-5"><Segmented label="Settings" value={tab} onChange={setTab} options={[{ value: "automation", label: "Automation" }, { value: "account", label: "Your account" }]} /></div><div className="max-w-3xl space-y-6">{tab === "automation" ? <AutomationSettings /> : <AccountSettings />}</div></>;
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.some(([t]) => t === params.get("tab")) ? (params.get("tab") as Tab) : "automation";
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <div className="grid gap-6 *:min-w-0 lg:grid-cols-[13rem_minmax(0,48rem)] lg:gap-10">
+        <div role="group" aria-label="Settings" className="flex h-fit flex-wrap gap-1 lg:sticky lg:top-0 lg:flex-col">{TABS.map(([t, label, icon]) => (
+          <button key={t} type="button" aria-pressed={tab === t} onClick={() => setParams({ tab: t })} className={cn("relative flex h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-sm transition-colors [&_svg]:size-4", tab === t ? "font-medium text-text [&_svg]:text-gold-ink" : "text-muted hover:text-text")}>
+            {tab === t && <motion.span layoutId="settings-tab" className="absolute inset-0 rounded-lg border border-line-strong bg-raised" transition={{ type: "spring", stiffness: 480, damping: 40 }} />}<span className="relative flex items-center gap-3 whitespace-nowrap">{icon}{label}</span></button>))}</div>
+        <div className="space-y-5">{tab === "automation" ? <AutomationSettings /> : tab === "account" ? <AccountSettings /> : tab === "appearance" ? <Appearance /> : <Safety />}</div>
+      </div>
+    </>
+  );
+}
+
+function Appearance() {
+  const { theme, motion: move } = usePrefs();
+  return (
+    <>
+      <Section title="Theme" text="Kept in this browser."><Segmented<Theme> label="Theme" value={theme} onChange={setTheme} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }, { value: "system", label: "Same as the system" }]} /></Section>
+      <Section title="Motion" text="Reduced motion turns off 3D scenes, travelling signals and page animations. Nothing you can do gets lost."><Segmented<Motion> label="Motion" value={move} onChange={setMotion} options={[{ value: "system", label: "Same as the system" }, { value: "full", label: "Full" }, { value: "reduced", label: "Reduced" }]} /></Section>
+    </>
+  );
+}
+
+const BACKUP = [["Windows", "backend\\.venv\\Scripts\\python.exe scripts\\backup.py"], ["Linux, macOS", "backend/.venv/bin/python scripts/backup.py"]];
+function Safety() {
+  const { env } = useSession();
+  const stop = useEmergencyStop();
+  const accounts = useQuery({ queryKey: ["accounts", env], queryFn: () => api<AccountsResponse>("/accounts") });
+  const health = useQuery({ queryKey: ["health", env], queryFn: () => api<{ config: { encryption_key_version: number }; database: { migration: string; size_bytes: number } }>("/system/health") });
+  return (
+    <>
+      <Section title="Emergency stop" text={`Holds back every automated message in ${env === "sim" ? "simulation" : "live mode"}. Waiting messages stay in the queue.`}><div className="flex flex-wrap items-center gap-3"><Badge tone={stop.on ? "bad" : "ok"}>{stop.on ? "Stopped" : "Automation can run"}</Badge><Button size="sm" variant={stop.on ? "primary" : "danger"} loading={stop.pending} onClick={stop.toggle}>{stop.on ? "Let it run again" : "Stop all automation"}</Button></div></Section>
+      <Section title="Instagram connection" text={env === "sim" ? "The pretend account of the simulation." : "Checked with Instagram on a schedule."}>
+        {accounts.error ? <ErrorState error={accounts.error} retry={accounts.refetch} /> : !accounts.data ? <SkeletonRows rows={2} /> : !accounts.data.items.length ? <p className="text-sm text-muted">No account is connected.</p> : <ul className="divide-y divide-line">{accounts.data.items.map((a) => <li key={a.id} className="flex flex-wrap items-center gap-3 py-2 text-sm"><span className="min-w-0 flex-1 truncate font-medium">@{a.username}</span><Status value={a.status} />{a.checklist.filter((c) => c.key.includes("token")).map((c) => <span key={c.key} className="w-full text-muted">{c.label}: {/^\d{4}-/.test(c.detail) ? when(c.detail) : c.detail}</span>)}</li>)}</ul>}
+        <Button asChild size="sm"><Link to="/accounts">Open accounts</Link></Button></Section>
+      <Section title="Encryption" text="Tokens, messages, comments, links and files are encrypted with AES-256-GCM before they reach the database. Instagram messages themselves are not end-to-end encrypted: Meta and this server process them.">
+        {health.data && <p className="text-sm">Current key version: <span className="font-medium">{health.data.config.encryption_key_version}</span></p>}<p className="text-sm text-muted">The key lives only in the server settings. Without it a backup cannot be read, so keep a copy of it somewhere safe.</p></Section>
+      <Section title="Backup" text="Backups are made on the server, not in the browser. Run this in the AutoBot folder:">
+        {BACKUP.map(([system, command]) => <div key={system}><p className="mb-1.5 text-sm text-muted">{system}</p><div className="flex items-center gap-2"><code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-[10px] border border-line bg-bg px-3 py-2.5 text-[0.82rem]">{command}</code><Button size="icon" aria-label={`Copy the backup command for ${system}`} onClick={() => navigator.clipboard.writeText(command).then(() => toast.success("Copied."), () => toast.error("Copying is blocked by the browser."))}><Copy /></Button></div></div>)}
+        {health.data && <p className="text-sm text-muted">The database holds {bytes(health.data.database.size_bytes)} now.</p>}</Section>
+    </>
+  );
 }
 
 function AutomationSettings() {
@@ -62,7 +112,6 @@ function AutomationSettings() {
 
 function AccountSettings() {
   const { me, reload } = useSession();
-  const { light, toggle } = useTheme();
   const confirm = useConfirm();
   const [name, setName] = useState(me!.display_name);
   const [zone, setZone] = useState(me!.timezone);
@@ -78,7 +127,7 @@ function AccountSettings() {
     <>
       <Section title="Profile"><form className="space-y-5" onSubmit={(e) => { e.preventDefault(); profile.mutate(); }}>
         <div className="grid gap-5 sm:grid-cols-2"><Field label="Your name"><Input value={name} maxLength={120} required onChange={(e) => setName(e.target.value)} /></Field><Field label="Time zone" hint="Used for dates and daily statistics."><Select value={zone} onChange={setZone} options={zones} /></Field></div>
-        <Switch label="Light theme" checked={light} onChange={toggle} /><div className="flex justify-end"><Button type="submit" variant="primary" loading={profile.isPending} disabled={!name.trim() || (name === me!.display_name && zone === me!.timezone)}>Save profile</Button></div></form></Section>
+        <div className="flex justify-end"><Button type="submit" variant="primary" loading={profile.isPending} disabled={!name.trim() || (name === me!.display_name && zone === me!.timezone)}>Save profile</Button></div></form></Section>
       <TwoFactor />
       <Section title="Password"><form className="space-y-5" onSubmit={(e) => { e.preventDefault(); if (!mismatch) password.mutate(); }}>
         <Field label="Current password"><Input type="password" autoComplete="current-password" required value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} /></Field>

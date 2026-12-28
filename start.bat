@@ -5,7 +5,7 @@ if not exist "frontend\dist\index.html" goto setup
 if not exist ".env" goto setup
 goto run
 :setup
-echo First start: installing VictorFlow. This needs the internet.
+echo First start: installing AutoBot. This needs the internet.
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1"
 if errorlevel 1 goto failed
 :run
@@ -14,6 +14,6 @@ if errorlevel 1 goto failed
 exit /b 0
 :failed
 echo.
-echo VictorFlow did not start. The message above says why.
+echo AutoBot did not start. The message above says why.
 pause
 exit /b 1

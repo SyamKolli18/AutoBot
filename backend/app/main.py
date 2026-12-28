@@ -8,7 +8,6 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
@@ -18,6 +17,7 @@ from .config import get_settings
 from .core.errors import AppError
 from .core.logging import configure_logging, correlation_id
 from .core.middleware import SecurityMiddleware, TooLarge
+from .core.static import hashed_files
 from .db import Workspace
 from .jobs.worker import Worker
 from .services.simulation import ensure_sim_account
@@ -56,7 +56,7 @@ def _first_error(errors: list) -> str:
 def create_app() -> FastAPI:
     s = get_settings()
     configure_logging(s.log_level)
-    app = FastAPI(title="VictorFlow", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="AutoBot", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError):
@@ -88,7 +88,7 @@ def create_app() -> FastAPI:
 
     dist = s.frontend_dist
     if (dist / "assets").is_dir():
-        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+        app.mount("/assets", hashed_files(dist / "assets"), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):

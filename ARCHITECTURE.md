@@ -12,6 +12,8 @@ One Python service, one PostgreSQL database, one React dashboard served by the s
 | Instagram | `backend/app/meta` | The only code that talks to Meta, and its simulated twin |
 | Core | `backend/app/core` | Encryption, sign-in, settings, logging, middleware |
 | Dashboard | `frontend/src` | Everything the owner sees |
+| Public page | `frontend/src/landing` | Shown to signed-out visitors. Its demo is a small copy of the rules in the browser and calls no API |
+| 3D scene | `frontend/src/three` | Loaded on demand for the public page and the sign-in. Stops when out of view and lowers its resolution when frames get slow |
 
 ## Two workspaces
 

@@ -13,7 +13,7 @@ git init -b main
 git add .
 ```
 ```powershell
-git commit -m "Add VictorFlow"
+git commit -m "Add AutoBot"
 ```
 ```powershell
 git remote add origin https://github.com/YOUR-NAME/victorflow.git

@@ -241,7 +241,7 @@ def begin_2fa(body: PasswordOnly, owner: Owner) -> dict:
             tf.secret_enc, tf.last_counter = encrypt(secret, "totp"), 0
         else:
             db.add(TwoFactor(owner_id=row.id, secret_enc=encrypt(secret, "totp"), last_counter=0))
-        uri = pyotp.TOTP(secret).provisioning_uri(row.email, issuer_name="VictorFlow")
+        uri = pyotp.TOTP(secret).provisioning_uri(row.email, issuer_name="AutoBot")
     return {"secret": secret, "qr": segno.make(uri, error="m").svg_data_uri(scale=5, border=2, dark="#000", light="#fff")}
 
 

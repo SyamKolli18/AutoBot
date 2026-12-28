@@ -1,4 +1,4 @@
-"""Runs VictorFlow on this computer: database, migrations, dashboard and worker in one process.
+"""Runs AutoBot on this computer: database, migrations, dashboard and worker in one process.
 
 python scripts/serve.py [--open]   start (used by start.bat and start.sh)
 python scripts/serve.py --stop     stop the server and the local database (used by stop.bat)
@@ -29,7 +29,8 @@ def listening() -> bool:
 def is_victorflow() -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/", timeout=3) as r:
-            return b"<title>VictorFlow" in r.read(5000)
+            page = r.read(5000)
+            return b"<title>AutoBot" in page or b"<title>VictorFlow" in page  # the second one is version 1.0
     except OSError:
         return False
 
@@ -46,7 +47,7 @@ def stop() -> None:
         if lock.exists():
             lock.unlink()  # left behind by a crash or a closed window
             STOP.unlink(missing_ok=True)
-    print("VictorFlow is stopped")
+    print("AutoBot is stopped")
     local_db.stop()
 
 
@@ -54,7 +55,7 @@ def main() -> None:
     import local_db
 
     if is_victorflow():
-        print(f"VictorFlow is already running: http://localhost:{PORT}")
+        print(f"AutoBot is already running: http://localhost:{PORT}")
         if "--open" in sys.argv:
             webbrowser.open(f"http://localhost:{PORT}")
         return
@@ -78,7 +79,7 @@ def main() -> None:
         while not server.started and not server.should_exit:
             time.sleep(0.2)
         if server.started:
-            print(f"\n  VictorFlow is running: http://localhost:{PORT}\n  Keep this window open. Use stop.bat or Ctrl+C to stop.\n", flush=True)
+            print(f"\n  AutoBot is running: http://localhost:{PORT}\n  Keep this window open. Use stop.bat or Ctrl+C to stop.\n", flush=True)
             if "--open" in sys.argv:
                 webbrowser.open(f"http://localhost:{PORT}")
         while not STOP.exists():

@@ -9,6 +9,8 @@ The switch at the top chooses the workspace. They are separate: automations, con
 
 To move an automation from Simulation to Live, open it in the flow builder, choose **Export as JSON**, switch to Live and import it. Then choose the account, posts and resource again.
 
+`Ctrl+K` finds every page, automation and action.
+
 ## Your first automation
 
 1. **Resources › New resource.** Add a link or upload a file.
@@ -55,6 +57,8 @@ Post comments as different people and use the chat like on Instagram. Useful con
 - **Time:** move the clock forward for delays and the 24-hour window
 - **Deliver the last webhook again**, **Restart the server:** nothing may be sent twice
 
+Two phones show the Reel and the conversation. The strip above them shows how far the person got. **Replay** plays the conversation again without sending anything.
+
 The panel at the side shows the running automation, whether the resource is **Locked** or **Delivered**, and why a comment was ignored.
 
 ## Flow builder
@@ -70,7 +74,9 @@ For branches, delays, tags and questions. Drag a step from the left or click it.
 
 The right side has **Step** (settings), **Preview** and **Problems**. The menu has version history, duplicate, and JSON export and import.
 
-A flow you change here can no longer be opened in the guided editor. VictorFlow asks first.
+**Play the flow** in the toolbar lets a signal run through your draft as a person who follows after being asked, already follows, never follows, or cannot be checked. Nothing is sent. **Replay on the canvas** in the activity log shows the path a real conversation took.
+
+A flow you change here can no longer be opened in the guided editor. AutoBot asks first.
 
 A **Send resource** step with follow check refuses to send unless a *Verify follower* step has just succeeded, however you connect the lines.
 
@@ -82,9 +88,11 @@ A **Send resource** step with follow check refuses to send unless a *Verify foll
 
 ## Resources
 
-Links must start with `https://`. People receive a VictorFlow link that counts clicks and leads to yours. An expiry applies to that link, not to the file on Google Drive: a public Drive link can be passed on.
+Links must start with `https://`. People receive an AutoBot link that counts clicks and leads to yours. An expiry applies to that link, not to the file on Google Drive: a public Drive link can be passed on.
 
 ## Dashboard and analytics
+
+**Export CSV** on the analytics page saves the numbers of the chosen period.
 
 Numbers are counted from stored events, in your time zone. Two need care:
 
@@ -97,4 +105,7 @@ In the top bar. Stops every automated message of the current workspace. Messages
 
 ## Settings
 
-Workspace limits, opt-out words, storage periods, and under **Your account** the time zone, theme, password, devices and two-factor sign-in.
+- **Automation:** limits, opt-out words, storage periods
+- **Your account:** time zone, password, devices, two-factor sign-in
+- **Appearance:** theme and motion
+- **Safety and backup:** emergency stop, connection, encryption, backup
