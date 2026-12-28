@@ -1,0 +1,14 @@
+**
+!backend/requirements.txt
+!backend/alembic.ini
+!backend/migrations/**
+!backend/app/**
+!scripts/start.sh
+!frontend/**
+frontend/node_modules
+frontend/dist
+frontend/e2e
+frontend/test-results
+frontend/playwright-report
+**/__pycache__
+**/.env*

@@ -1,0 +1,56 @@
+# docker compose up -d --build                      web service with the worker inside
+# RUN_EMBEDDED_WORKER=false docker compose --profile worker up -d --build    separate worker
+# Run "python scripts/generate_secrets.py" first. It creates .env.
+name: victorflow
+
+x-app: &app
+  build: .
+  image: victorflow:local
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://victorflow:${POSTGRES_PASSWORD:?Run scripts/generate_secrets.py first}@db:5432/victorflow
+    RUN_EMBEDDED_WORKER: ${RUN_EMBEDDED_WORKER:-true}
+  restart: unless-stopped
+  read_only: true
+  tmpfs: /tmp
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: victorflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/generate_secrets.py first}
+      POSTGRES_DB: victorflow
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U victorflow -d victorflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]
+    environment:
+      <<: *env
+      PORT: "8000"
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  worker:
+    <<: *app
+    profiles: ["worker"]
+    command: ["sh", "scripts/start.sh", "worker"]
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  db:

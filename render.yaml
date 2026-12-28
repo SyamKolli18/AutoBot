@@ -1,0 +1,46 @@
+# Render Blueprint. Creates one free web service. See docs/RENDER_DEPLOYMENT.md before you use it.
+# The free plan sleeps after 15 minutes without traffic, so automations stop until the next request.
+# For an always-on service, change "plan: free" to "plan: 0.5c-512mb" (paid).
+services:
+  - type: web
+    name: victorflow
+    runtime: docker
+    plan: free
+    region: singapore # cannot be changed later; choose the one nearest to your database
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: RUN_EMBEDDED_WORKER, value: "true" }
+      - { key: TRUSTED_PROXY_HOPS, value: "1" }
+      # Longer than the default of 1, because Render may suspend free services that create a lot of traffic.
+      - { key: WORKER_POLL_SECONDS, value: "3" }
+      - { key: META_GRAPH_VERSION, value: v27.0 }
+      # Supabase Session pooler connection string
+      - { key: DATABASE_URL, sync: false }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: SETUP_TOKEN, generateValue: true }
+      # Copy this value to a safe place after the first deploy. Without it, stored tokens and messages cannot be read.
+      - { key: ENCRYPTION_KEYS, generateValue: true }
+      - { key: META_WEBHOOK_VERIFY_TOKEN, generateValue: true }
+      - { key: META_APP_ID, sync: false }
+      - { key: META_APP_SECRET, sync: false }
+
+  # Optional always-on worker (paid). If you turn it on, set RUN_EMBEDDED_WORKER to "false" above.
+  # - type: worker
+  #   name: victorflow-worker
+  #   runtime: docker
+  #   plan: 0.5c-512mb
+  #   region: singapore
+  #   dockerfilePath: ./Dockerfile
+  #   dockerCommand: sh scripts/start.sh worker
+  #   envVars:
+  #     - { key: APP_ENV, value: production }
+  #     - { key: PUBLIC_BASE_URL, fromService: { name: victorflow, type: web, envVarKey: RENDER_EXTERNAL_URL } }
+  #     - { key: DATABASE_URL, fromService: { name: victorflow, type: web, envVarKey: DATABASE_URL } }
+  #     - { key: SECRET_KEY, fromService: { name: victorflow, type: web, envVarKey: SECRET_KEY } }
+  #     - { key: SETUP_TOKEN, fromService: { name: victorflow, type: web, envVarKey: SETUP_TOKEN } }
+  #     - { key: ENCRYPTION_KEYS, fromService: { name: victorflow, type: web, envVarKey: ENCRYPTION_KEYS } }
+  #     - { key: META_APP_ID, fromService: { name: victorflow, type: web, envVarKey: META_APP_ID } }
+  #     - { key: META_APP_SECRET, fromService: { name: victorflow, type: web, envVarKey: META_APP_SECRET } }
