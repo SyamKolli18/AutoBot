@@ -11,7 +11,7 @@ test("keeps the resource locked when Instagram cannot confirm the follow", async
   await p.problem("Follow status unavailable");
   await p.tap("GET PROMPT");
   await expect(p.link).toHaveCount(0);
-  await expect(page.getByText("Locked")).toBeVisible();
+  await expect(page.getByText("Locked", { exact: true })).toBeVisible();
   await p.problem("No problem");
 });
 
@@ -43,7 +43,7 @@ test("recovers a crash and an expired token", async ({ page }) => {
   await expect(page.getByText(/interrupted job/)).toBeVisible();
 });
 
-// Last on purpose: VictorFlow remembers that this account refuses buttons.
+// Last on purpose: AutoBot remembers that this account refuses buttons.
 test("falls back to text when buttons are refused, and the typed word continues", async ({ page }) => {
   const a = await automation(page);
   const p = await person(page, true);
