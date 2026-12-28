@@ -1,6 +1,6 @@
-# How VictorFlow uses the Instagram API
+# How AutoBot uses the Instagram API
 
-Checked against Meta's documentation in December 2026, Graph API v27.0. VictorFlow has **not** been run against a live account yet, see the [test report](TEST_REPORT.md).
+Checked against Meta's documentation in December 2026, Graph API v27.0. AutoBot has **not** been run against a live account yet, see the [test report](TEST_REPORT.md).
 
 ## Calls
 
@@ -40,7 +40,7 @@ Change this in **Settings › Finding comments**.
 
 ## Buttons in the first DM
 
-Meta's private reply page shows only text. In *Automatic* mode VictorFlow tries a button first. If Instagram refuses it, it sends text such as *Reply "GET" to receive it* and remembers that for the account.
+Meta's private reply page shows only text. In *Automatic* mode AutoBot tries a button first. If Instagram refuses it, it sends text such as *Reply "GET" to receive it* and remembers that for the account.
 
 ## Limits
 
@@ -48,16 +48,16 @@ Meta's private reply page shows only text. In *Automatic* mode VictorFlow tries 
 | --- | --- |
 | Text message | 1000 bytes |
 | Text with buttons | 640 characters, 1 to 3 buttons |
-| Button label | 20 characters. Meta gives no number, this is VictorFlow's safe limit |
+| Button label | 20 characters. Meta gives no number, this is AutoBot's safe limit |
 | Quick replies | 13, 20 characters each |
-| Private replies | One per comment, within 7 days, 750 per hour. VictorFlow stops at 600 by default |
+| Private replies | One per comment, within 7 days, 750 per hour. AutoBot stops at 600 by default |
 | Normal messages | Within 24 hours of the person's last message |
 
 The 7-day human agent window is not used. The inbox closes the reply box after 24 hours.
 
 ## When a send is unclear
 
-If the connection breaks after a message left, VictorFlow cannot know whether Instagram delivered it. It does not send again. The message is marked *unclear* until Instagram's echo confirms it, or you decide in **System Health**.
+If the connection breaks after a message left, AutoBot cannot know whether Instagram delivered it. It does not send again. The message is marked *unclear* until Instagram's echo confirms it, or you decide in **System Health**.
 
 ## Changing the version
 

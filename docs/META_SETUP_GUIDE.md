@@ -6,7 +6,7 @@ Meta renames menus often. The names below were read from Meta's documentation on
 
 ## Before you start
 
-- [ ] VictorFlow is online at an `https://` address. Meta cannot reach `localhost`. See [Render](RENDER_DEPLOYMENT.md).
+- [ ] AutoBot is online at an `https://` address. Meta cannot reach `localhost`. See [Render](RENDER_DEPLOYMENT.md).
 - [ ] Your Instagram account is a **Creator** or **Business** account. In the Instagram app: Settings › Account type and tools › Switch to professional account.
 - [ ] You have a Facebook account to register as a developer.
 
@@ -16,9 +16,9 @@ Meta renames menus often. The names below were read from Meta's documentation on
 | --- | --- | --- |
 | For | Accounts you own or manage, added to your app | Accounts of other people or businesses |
 | App Review | Not required | Required |
-| Comment webhooks | Not delivered. VictorFlow checks for comments every 60 seconds instead | Delivered at once |
+| Comment webhooks | Not delivered. AutoBot checks for comments every 60 seconds instead | Delivered at once |
 
-**Publishing the app.** Messages and button taps reach VictorFlow only through webhooks, and Meta says an app must be Live to receive them. [Meta's app creation page](https://developers.facebook.com/docs/instagram-platform/create-an-instagram-app) also says that your app must be connected to a business that has completed Business Verification before you can publish it. So expect to need Business Verification, even for your own account. Check what your own dashboard asks for. Nobody can promise that Meta approves an app or a business.
+**Publishing the app.** Messages and button taps reach AutoBot only through webhooks, and Meta says an app must be Live to receive them. [Meta's app creation page](https://developers.facebook.com/docs/instagram-platform/create-an-instagram-app) also says that your app must be connected to a business that has completed Business Verification before you can publish it. So expect to need Business Verification, even for your own account. Check what your own dashboard asks for. Nobody can promise that Meta approves an app or a business.
 
 ## 1. Register as a developer
 
@@ -32,7 +32,7 @@ Meta renames menus often. The names below were read from Meta's documentation on
 3. Choose the use case **Other**, then the type **Business**.
 4. In the new app, find **Instagram** and choose **Set up**. This adds **API setup with Instagram login**.
 
-VictorFlow uses **Instagram Login**. Do not choose the variant with Facebook Login. No Facebook Page is needed.
+AutoBot uses **Instagram Login**. Do not choose the variant with Facebook Login. No Facebook Page is needed.
 
 ## 3. Copy the app ID and secret
 
@@ -48,11 +48,11 @@ META_WEBHOOK_VERIFY_TOKEN=...   (already generated)
 
 Never put the secret in a chat, a screenshot or GitHub.
 
-## 4. Copy the addresses from VictorFlow
+## 4. Copy the addresses from AutoBot
 
-In VictorFlow switch to **Live** and open **Instagram Accounts › Addresses for the Meta App Dashboard**. Each has a copy button.
+In AutoBot switch to **Live** and open **Instagram Accounts › Addresses for the Meta App Dashboard**. Each has a copy button.
 
-| VictorFlow | Where it goes in Meta |
+| AutoBot | Where it goes in Meta |
 | --- | --- |
 | Webhook callback URL, `/api/webhooks/instagram` | **Configure webhooks › Callback URL** |
 | OAuth redirect URL, `/api/oauth/instagram/callback` | **Set up Instagram business login › Redirect URL** |
@@ -72,11 +72,11 @@ If saving fails, open `https://your-address/healthz` once to wake a sleeping fre
 
 ## 6. Connect your account
 
-**With the login button.** In VictorFlow choose **Instagram Accounts › Connect Instagram**, sign in at instagram.com and allow every permission.
+**With the login button.** In AutoBot choose **Instagram Accounts › Connect Instagram**, sign in at instagram.com and allow every permission.
 
-**With a token.** Useful while the app is not published. In Meta's **API setup with Instagram login**, add your account and choose **Generate token**. In VictorFlow choose **Use a token** and paste it.
+**With a token.** Useful while the app is not published. In Meta's **API setup with Instagram login**, add your account and choose **Generate token**. In AutoBot choose **Use a token** and paste it.
 
-VictorFlow never asks for your Instagram password. If Meta says you are not a tester, add the account under **App roles › Roles** and accept the invitation in Instagram's website settings under *Apps and websites*.
+AutoBot never asks for your Instagram password. If Meta says you are not a tester, add the account under **App roles › Roles** and accept the invitation in Instagram's website settings under *Apps and websites*.
 
 ### Permissions
 
@@ -121,13 +121,13 @@ You need it to connect accounts you do not own, and for comment webhooks. In **A
 
 ## Renewing access
 
-Tokens last 60 days. VictorFlow refreshes them when fewer than 30 days are left, as long as the server runs. If a token expires, choose **Connect Instagram** again. Your automations stay.
+Tokens last 60 days. AutoBot refreshes them when fewer than 30 days are left, as long as the server runs. If a token expires, choose **Connect Instagram** again. Your automations stay.
 
 If you suspect the app secret leaked, reset it in the Meta dashboard and update `META_APP_SECRET`. For a leaked account token, remove the app in Instagram's *Apps and websites* and connect again.
 
 ## Rules to know about
 
-- The follow request is a reciprocity offer. Meta's [developer policies](https://developers.facebook.com/devpolicy) forbid programs that exchange followers, and say nothing direct about asking for a follow before a link. VictorFlow asks you to confirm this once before the first live follow-gated automation. The decision and the risk are yours.
+- The follow request is a reciprocity offer. Meta's [developer policies](https://developers.facebook.com/devpolicy) forbid programs that exchange followers, and say nothing direct about asking for a follow before a link. AutoBot asks you to confirm this once before the first live follow-gated automation. The decision and the risk are yours.
 - People must be able to opt out. **STOP** always works.
 - You can only message someone within 24 hours of their last message. A private reply to a comment is allowed once, within 7 days.
 
@@ -140,7 +140,7 @@ If you suspect the app secret leaked, reset it in the Meta dashboard and update 
 | Callback URL couldn't be validated | Server asleep, wrong verify token, or no `https://` |
 | Insufficient developer role | Add the account under App roles and accept the invitation |
 | The sign-in link expired or was already used | Start again from **Connect Instagram** within 10 minutes |
-| Connected, but nothing arrives | App not Live, or webhook fields off. Choose **Subscribe webhooks** in VictorFlow |
+| Connected, but nothing arrives | App not Live, or webhook fields off. Choose **Subscribe webhooks** in AutoBot |
 
 More in [Troubleshooting](TROUBLESHOOTING.md).
 

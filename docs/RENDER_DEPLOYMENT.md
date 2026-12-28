@@ -13,7 +13,7 @@ Prices and limits were read on 26 December 2026. Nothing has been deployed for y
 
 Use the free plan to try things. **For real automations choose the paid plan.** While a free server sleeps, a webhook from Meta wakes it, and Meta repeats failed deliveries for up to 36 hours, but the first person waits. Without comment webhooks nothing wakes it at all.
 
-VictorFlow does not send itself requests to stay awake. That would work around Render's rules.
+AutoBot does not send itself requests to stay awake. That would work around Render's rules.
 
 Do not use Render's free PostgreSQL: it is deleted after about 30 days. Use [Supabase](SUPABASE_SETUP.md).
 

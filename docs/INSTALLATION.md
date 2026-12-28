@@ -4,12 +4,12 @@
 
 You need Windows 10 or 11, [Node.js LTS](https://nodejs.org) and [Python 3.12](https://www.python.org/downloads/). If you have [uv](https://docs.astral.sh/uv/), it can supply Python itself. PostgreSQL is included, nothing else has to be installed.
 
-1. Put the VictorFlow folder somewhere permanent, such as `D:\VictorFlow`. Avoid OneDrive folders, because the database files live inside.
+1. Put the AutoBot folder somewhere permanent, such as `D:\AutoBot`. Avoid OneDrive folders, because the database files live inside.
 2. Double-click `start.bat`. The first time it runs `setup.ps1`, which installs packages, builds the dashboard, creates `.env` with random secrets and prepares the database.
 3. The browser opens http://localhost:8000.
 4. Open `.env` in Notepad, copy the value after `SETUP_TOKEN=` and create your owner account. The setup page then closes for good.
 
-Keep the black window open while you use VictorFlow. Close it with `stop.bat` or Ctrl+C.
+Keep the black window open while you use AutoBot. Close it with `stop.bat` or Ctrl+C.
 
 To run only the setup:
 
@@ -17,7 +17,7 @@ To run only the setup:
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-Setup is safe to repeat. It never replaces `.env` or your data. After you copy a newer version of VictorFlow over the folder, run it once.
+Setup is safe to repeat. It never replaces `.env` or your data. After you copy a newer version of AutoBot over the folder, run it once.
 
 **Save a private copy of `.env`.** Without `ENCRYPTION_KEYS`, stored tokens, messages and links cannot be read again.
 
@@ -39,7 +39,7 @@ python scripts/generate_secrets.py
 docker compose up -d --build
 ```
 
-This starts PostgreSQL and VictorFlow on http://localhost:8000. Data is kept in the `victorflow_db` volume. `docker compose down` keeps it. `docker compose down -v` **deletes it**.
+This starts PostgreSQL and AutoBot on http://localhost:8000. Data is kept in the `victorflow_db` volume. `docker compose down` keeps it. `docker compose down -v` **deletes it**.
 
 To run the worker as its own container, set `RUN_EMBEDDED_WORKER=false` and add `--profile worker`:
 

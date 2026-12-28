@@ -19,7 +19,7 @@ Look at **System Health** first, then **Activity Logs**. Click an entry to see e
 - **Too many failed attempts:** wait 15 minutes.
 - **Signed out all the time online:** open the address in `PUBLIC_BASE_URL`, not another one.
 - **"Origin" error:** same cause. `http://127.0.0.1:8000` and `http://localhost:8000` are different addresses.
-- **Password lost:** start VictorFlow or its database, then set a new one. It signs out every device.
+- **Password lost:** start AutoBot or its database, then set a new one. It signs out every device.
   ```powershell
   cd backend; .venv\Scripts\python.exe -m app.services.reset_password; cd ..
   ```

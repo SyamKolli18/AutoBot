@@ -9,7 +9,7 @@ A backup without its key cannot show tokens, messages, links or files.
 
 ## Back up
 
-VictorFlow can keep running. With Windows, first start it or its database.
+AutoBot can keep running. With Windows, first start it or its database.
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\backup.py
@@ -24,7 +24,7 @@ Do this weekly, before each update, and before you change keys. Copy the file so
 This **replaces** the current data. It is done in one step: if it fails, nothing changes.
 
 1. Back up the current state.
-2. Stop VictorFlow with `stop.bat`.
+2. Stop AutoBot with `stop.bat`.
 3. Start only the database:
    ```powershell
    backend\.venv\Scripts\python.exe scripts\local_db.py start
@@ -49,7 +49,7 @@ $env:DATABASE_URL="postgresql://..."; backend\.venv\Scripts\python.exe scripts\b
 
 ## Move to another computer or host
 
-Back up, install VictorFlow there, use the **same `ENCRYPTION_KEYS` and `SECRET_KEY`**, restore, start. Change the Meta addresses if the web address changed.
+Back up, install AutoBot there, use the **same `ENCRYPTION_KEYS` and `SECRET_KEY`**, restore, start. Change the Meta addresses if the web address changed.
 
 ## Docker
 
