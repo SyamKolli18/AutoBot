@@ -20,7 +20,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   try {
     r = await fetch(`/api${path}`, { method, headers, body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined), credentials: "same-origin" });
   } catch {
-    throw new ApiError("VictorFlow could not be reached. Check that the server is running.", 0, "offline");
+    throw new ApiError("AutoBot could not be reached. Check that the server is running.", 0, "offline");
   }
   const data = await r.json().catch(() => null);
   if (!r.ok) {
@@ -35,8 +35,9 @@ export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500), refetchOnWindowFocus: true } },
 });
 
-export function download(name: string, data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+export function download(name: string, data: unknown) { saveFile(name, JSON.stringify(data, null, 2), "application/json"); }
+export function saveFile(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

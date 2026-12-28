@@ -79,7 +79,7 @@ export function ResourceDialog({ open, onOpenChange, resource, onSaved }: { open
             <Field label="Stop sending after" hint="Optional" error={e.expires_at?.message}><Input type="datetime-local" {...f.register("expires_at")} /></Field>
             <Field label="Each link works for (hours)" hint="Optional" error={e.link_ttl_hours?.message}><Input inputMode="numeric" {...f.register("link_ttl_hours")} /></Field>
           </div>
-          <Controller name="track_clicks" control={f.control} render={({ field }) => <Switch checked={field.value} onChange={field.onChange} disabled={isFile} label="Track clicks" hint="Sends a private VictorFlow link that redirects to yours. Needs a public address in live mode." />} />
+          <Controller name="track_clicks" control={f.control} render={({ field }) => <Switch checked={field.value} onChange={field.onChange} disabled={isFile} label="Track clicks" hint="Sends a private AutoBot link that redirects to yours. Needs a public address in live mode." />} />
           <Controller name="enabled" control={f.control} render={({ field }) => <Switch checked={field.value} onChange={field.onChange} label="Available" hint="Turn off to stop sending it everywhere." />} />
         </>}
         <div className="flex justify-end gap-2 pt-2"><Button onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" variant="primary" loading={f.formState.isSubmitting}>{resource ? "Save changes" : "Add resource"}</Button></div>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, Empty, ErrorState, PageHeader, Pager, SkeletonRows, Status } from "@/components/ui/display";
 import { Input, Select, Textarea } from "@/components/ui/form";
 import { Drawer } from "@/components/ui/overlay";
+import { Avatar } from "@/features/preview";
 import { ContactPanel } from "@/features/contact-panel";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -28,15 +29,15 @@ export function InboxPage() {
   const list = useQuery({ queryKey: ["conversations", env, query], queryFn: () => api<Paged<Conversation>>(`/conversations?${query}`), refetchInterval: 6000, placeholderData: (p) => p });
   return (
     <>
-      <div className={cn(active && "max-lg:hidden")}><PageHeader title="Inbox" description="Everything people sent and what VictorFlow answered. Stored encrypted." /></div>
+      <div className={cn(active && "max-lg:hidden")}><PageHeader title="Inbox" description="Everything people sent and what AutoBot answered. Stored encrypted." /></div>
       <Card className="flex h-[calc(100dvh-16rem)] min-h-[30rem] overflow-hidden max-lg:h-[calc(100dvh-9rem)]">
         <div className={cn("flex w-full flex-col border-r border-line lg:w-80 lg:shrink-0", active && "max-lg:hidden")}>
           <div className="space-y-2 border-b border-line p-3"><Input type="search" aria-label="Search conversations" placeholder="Search name or tag" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /><Select aria-label="Filter" value={filter} onChange={(v) => { setFilter(v); setPage(1); }} options={FILTERS} /></div>
           <div className="min-h-0 flex-1 overflow-y-auto">{list.error ? <div className="p-3"><ErrorState error={list.error} retry={list.refetch} /></div> : !list.data ? <div className="p-3"><SkeletonRows /></div> : !list.data.items.length ? <p className="p-6 text-center text-sm text-muted">{q || filter ? "No conversation matches." : "Conversations appear here once someone messages you or an automation writes to them."}</p> : (
             <ul className="divide-y divide-line">{list.data.items.map((c) => (
-              <li key={c.id}><button type="button" aria-current={c.id === active} onClick={() => setParams({ c: c.id })} className={cn("w-full space-y-1 px-4 py-3 text-left text-sm", c.id === active ? "bg-raised" : "hover:bg-raised/60")}>
-                <span className="flex items-center gap-2"><span className={cn("min-w-0 flex-1 truncate", c.unread_count && "font-semibold")}>{c.contact.username ?? "Unknown person"}</span><span className="text-xs text-faint">{ago(c.last_message_at)}</span></span>
-                <span className="flex items-center gap-2"><span className={cn("min-w-0 flex-1 truncate", c.unread_count ? "text-text" : "text-muted")}>{c.last_direction === "out" && "You: "}{c.preview}</span>{c.unread_count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1.5 text-xs font-semibold text-on-gold">{c.unread_count}</span>}</span>
+              <li key={c.id}><button type="button" aria-current={c.id === active} onClick={() => setParams({ c: c.id })} className={cn("flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors", c.id === active ? "bg-raised" : "hover:bg-raised/60")}>
+                <Avatar name={c.contact.username ?? "?"} className="size-9 text-sm" /><span className="min-w-0 flex-1 space-y-0.5"><span className="flex items-center gap-2"><span className={cn("min-w-0 flex-1 truncate", c.unread_count && "font-semibold")}>{c.contact.username ?? "Unknown person"}</span><span className="text-xs text-faint">{ago(c.last_message_at)}</span></span>
+                <span className="flex items-center gap-2"><span className={cn("min-w-0 flex-1 truncate", c.unread_count ? "text-text" : "text-muted")}>{c.last_direction === "out" && "You: "}{c.preview}</span>{c.unread_count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1.5 text-xs font-semibold text-on-gold">{c.unread_count}</span>}</span></span>
               </button></li>))}</ul>)}</div>
           {list.data && <div className="px-3 pb-3"><Pager page={page} size={25} total={list.data.total} onPage={setPage} /></div>}
         </div>
@@ -70,7 +71,7 @@ function Chat({ id, contactId, onBack }: { id: string; contactId?: string; onBac
   return (
     <div className="flex min-w-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-line px-3 py-2.5 sm:px-4"><Button variant="ghost" size="iconSm" className="lg:hidden" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></Button>
+        <div className="flex items-center gap-3 border-b border-line px-3 py-2.5 sm:px-4"><Button variant="ghost" size="iconSm" className="lg:hidden" aria-label="Back to conversations" onClick={onBack}><ArrowLeft /></Button><Avatar name={c?.username ?? "?"} className="size-9 text-sm" />
           <div className="min-w-0 flex-1"><p className="truncate font-semibold">{c?.username ?? "Unknown person"}</p><p className="truncate text-xs text-muted">{c?.automation ? <>{c.automation.name}: {c.automation.status}</> : "No automation yet"}</p></div>{c && <Status value={c.follow_status} />}
           <Button variant="ghost" size="iconSm" className="xl:hidden" aria-label="Contact details" onClick={() => setInfo(true)}><PanelRight /></Button></div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
