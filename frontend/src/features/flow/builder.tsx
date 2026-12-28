@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Background, BackgroundVariant, Controls, MiniMap, ReactFlow, ReactFlowProvider, useReactFlow, type Connection, type Edge, type EdgeChangeset, type NodeChangeset } from "@xyflow/react";
-import { ArrowLeft, ClipboardPaste, Copy, CopyPlus, Download, Ellipsis, FlaskConical, FolderInput, History, LayoutTemplate, Pause, PencilLine, Play, Plus, Redo2, Rocket, Save, Trash2, Undo2 } from "lucide-react";
+import { ArrowLeft, ClipboardPaste, Copy, CopyPlus, Download, Ellipsis, FlaskConical, CircleStop, FolderInput, History, LayoutTemplate, Pause, PencilLine, Play, Plus, Redo2, Rocket, Route, Save, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { useTheme } from "@/components/shell";
+import { useTheme } from "@/lib/prefs";
 import { Button } from "@/components/ui/button";
 import { Badge, ErrorState, Segmented, SkeletonRows, Status } from "@/components/ui/display";
 import { Input } from "@/components/ui/form";
 import { Drawer, Menu, Tip, useConfirm } from "@/components/ui/overlay";
 import { usePublish, useTest } from "@/features/automation-actions";
-import { ConversationPreview } from "@/features/preview";
+import { ConversationPreview, isGated, SCENARIOS, trace, type Hop, type Scenario } from "@/features/preview";
 import { api, ApiError, download } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import type { AccountsResponse, Automation, Catalog, Issue } from "@/lib/types";
@@ -18,6 +18,7 @@ import { useUnsaved } from "@/lib/unsaved";
 import { cn, plural, when } from "@/lib/utils";
 import { Inspector } from "./inspector";
 import { autoLayout, connect, copy, duplicate, handlesOf, hasClip, logicOf, newId, paste, prune, removeSelected, toFlow, toGraph, type FlowNode, type Snapshot } from "./model";
+import { edgeTypes, RunContext, usePlayer } from "./run";
 import { CatalogContext, groupOf, iconOf, StepNode } from "./step-node";
 
 const nodeTypes = { step: StepNode };
@@ -159,6 +160,27 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
   }), [s.nodes, issues]);
   const errors = issues.filter((i) => i.level === "error");
 
+  // ---- playing a path: either the draft with an imagined person, or a conversation that really happened
+  const player = usePlayer(s.nodes.map((n) => n.id));
+  const { play: playPath, stop: stopRun } = player;
+  const [params, setParams] = useSearchParams();
+  const runId = params.get("run");
+  const real = useQuery({ queryKey: ["run", env, runId], queryFn: () => api<{ status: string; steps: { node_key: string; result: string | null }[] }>(`/activity/executions/${runId}`), enabled: !!runId, staleTime: Infinity });
+  useEffect(() => {
+    if (!real.data) return;
+    const { nodes, edges } = now.current, known = new Set(nodes.map((n) => n.id)), path: Hop[] = [];
+    for (const x of real.data.steps) if (known.has(x.node_key) && path.at(-1)?.node !== x.node_key) path.push({ node: x.node_key, handle: null });
+    path.forEach((h, i) => { h.handle = edges.find((e) => e.source === h.node && e.target === path[i + 1]?.node)?.sourceHandle ?? null; });
+    if (path.length) playPath(path); else toast.info("This conversation ran on another version of the flow.");
+  }, [real.data, playPath]);
+  const endRun = () => { stopRun(); if (runId) setParams({}, { replace: true }); };
+  // A whole flow can be too small to read, so the view travels with the signal and shows everything at the end.
+  useEffect(() => {
+    if (!player.playing) return;
+    void flow.fitView(player.finished || !player.node ? { maxZoom: 1, padding: 0.1, duration: 500 } : { nodes: [{ id: player.node }], minZoom: 0.8, maxZoom: 0.8, duration: 450 });
+  }, [flow, player.playing, player.finished, player.node]);
+  const playDraft = (scenario: Scenario) => { if (runId) setParams({}, { replace: true }); playPath(trace(graph, scenario).path); };
+
   // ---- saving
   const adopt = (x: Automation) => { revision.current = x.revision; setA((old) => ({ ...old, ...x })); };
   const save = async (): Promise<Automation | null> => {
@@ -192,7 +214,7 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (data?.format !== "victorflow.automation" || !data.graph) throw new Error("This file is not a VictorFlow automation.");
+      if (data?.format !== "victorflow.automation" || !data.graph) throw new Error("This file is not an AutoBot automation.");
       const checked = await api<{ issues: Issue[] }>("/automations/validate", { body: { graph: data.graph } });
       change(() => toFlow(data.graph));
       setIssues(checked.issues);
@@ -218,7 +240,7 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
     <div className="flex h-full flex-col">
       <div className="border-b border-line p-3"><Segmented label="Panel" value={panel} onChange={setPanel} options={[{ value: "settings", label: "Step" }, { value: "preview", label: "Preview" }, { value: "problems", label: issues.length ? `Problems (${issues.length})` : "Problems" }]} /></div>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {panel === "preview" ? <ConversationPreview className="p-4" graph={graph} username={account?.username} onSelect={show} />
+        {panel === "preview" ? <ConversationPreview className="p-4" graph={graph} active={player.node} username={account?.username} onSelect={show} />
           : panel === "problems" ? (issues.length ? <ul className="divide-y divide-line">{issues.map((i, n) => <li key={n}><button type="button" disabled={!i.node} onClick={() => i.node && show(i.node)} className="w-full space-y-1 p-4 text-left text-sm hover:bg-raised"><Badge tone={i.level === "error" ? "bad" : "warn"}>{i.level === "error" ? "Must fix" : "Check"}</Badge><p>{i.message}</p></button></li>)}</ul> : <p className="p-4 text-sm text-muted">No problems. This flow can be published.</p>)
             : focus ? <Inspector key={focus.id} node={focus} label={spec(focus.data.kind)?.label ?? focus.data.kind} accountId={a.account_id} issues={issues.filter((i) => i.node === focus.id)} onChange={(c) => configure(focus.id, c)} />
               : <p className="p-4 text-sm text-muted">{selected.length > 1 ? `${selected.length} steps selected.` : "Select a step to change its settings. Drag from a dot on its right side to connect it to the next step."}</p>}
@@ -229,14 +251,14 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
   const tool = (label: string, icon: React.ReactNode, onClick: () => void, disabled = false) => <Tip text={label}><Button variant="ghost" size="iconSm" aria-label={label} onClick={onClick} disabled={disabled}>{icon}</Button></Tip>;
 
   return (
-    <div className="flex h-full flex-col">
+    <RunContext.Provider value={player.run}><div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-sidebar px-3 py-2">
         <Button asChild variant="ghost" size="iconSm"><Link to="/automations" aria-label="Back to automations"><ArrowLeft /></Link></Button>
         <Input aria-label="Automation name" value={name} maxLength={160} onChange={(e) => setName(e.target.value)} className="h-9 w-44 border-transparent bg-transparent font-medium hover:border-line-strong sm:w-64" />
         <Status value={a.status} />
         <span className="text-xs text-warn">{dirty ? "Unsaved" : a.status === "active" && a.has_unpublished_changes ? "Live version is older" : ""}</span>
         <div className="flex-1" />
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-sm:[&_button:not([aria-label])_svg]:hidden">
           {a.status === "active" && <Button size="sm" onClick={() => status.mutate("pause")} loading={status.isPending}><Pause />Pause</Button>}
           {a.status === "paused" && <Button size="sm" onClick={() => status.mutate("resume")} loading={status.isPending}><Play />Resume</Button>}
           <Button size="sm" onClick={() => void run("save")} disabled={!dirty} loading={busy === "save"}><Save />Save<span className="hidden xl:inline"> draft</span></Button>
@@ -254,21 +276,29 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
       <div className="flex min-h-0 flex-1">
         {wide && <aside className="w-56 shrink-0 overflow-y-auto border-r border-line bg-sidebar">{palette}</aside>}
         <div className="relative min-w-0 flex-1" onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; }} onDrop={drop} data-testid="canvas">
-          <ReactFlow<FlowNode, Edge> nodes={nodes} edges={s.edges} nodeTypes={nodeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} isValidConnection={valid}
+          <ReactFlow<FlowNode, Edge> nodes={nodes} edges={s.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={onConnect} isValidConnection={valid}
             onReconnect={(old, c) => change((x) => ({ ...x, edges: connect(x.edges.filter((e) => e.id !== old.id), c.source, c.sourceHandle ?? "out", c.target) }))}
             onNodeDragStart={() => remember()} onNodeClick={() => { setPanel("settings"); if (!wide) setDrawer("panel"); }}
-            defaultEdgeOptions={{ type: "smoothstep", interactionWidth: 24, style: { strokeWidth: 2 } }} deleteKeyCode={["Delete", "Backspace"]} multiSelectionKeyCode={["Shift", "Control", "Meta"]} forceColorMode={light ? "light" : "dark"} onInit={() => setTimeout(frame, 30)} fitViewOptions={{ maxZoom: 1, padding: 0.15 }} minZoom={0.15} maxZoom={1.75} snapToGrid snapGrid={[10, 10]}>
-            <Background variant={BackgroundVariant.Dots} gap={22} color="var(--line-strong)" />
+            defaultEdgeOptions={{ type: "signal", interactionWidth: 24 }} deleteKeyCode={["Delete", "Backspace"]} multiSelectionKeyCode={["Shift", "Control", "Meta"]} forceColorMode={light ? "light" : "dark"} onInit={() => setTimeout(frame, 30)} fitViewOptions={{ maxZoom: 1, padding: 0.15 }} minZoom={0.15} maxZoom={1.75} snapToGrid snapGrid={[10, 10]}>
+            <Background variant={BackgroundVariant.Dots} gap={20} size={1.4} color="var(--line-strong)" />
             <Controls showInteractive={false} position="bottom-left" />
-            {wide && <MiniMap pannable zoomable position="bottom-right" nodeColor="var(--line-strong)" nodeBorderRadius={12} ariaLabel="Overview of the flow" />}
+            {wide && <MiniMap pannable zoomable position="bottom-right" nodeColor={(n) => ((n as FlowNode).data.kind.startsWith("trigger.") ? "var(--copper)" : "var(--line-strong)")} nodeBorderRadius={16} ariaLabel="Overview of the flow" />}
           </ReactFlow>
-          <div role="toolbar" aria-label="Canvas tools" className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] gap-0.5 overflow-x-auto rounded-xl border border-line bg-card p-1 shadow-lg">
+          <div role="toolbar" aria-label="Canvas tools" className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-1.5rem)] gap-0.5 overflow-x-auto rounded-xl border border-line-strong bg-card p-1 shadow-pop">
             {!wide && tool("Add a step", <Plus />, () => setDrawer("add"))}
             {tool("Undo (Ctrl+Z)", <Undo2 />, undo, !past.current.length)}{tool("Redo (Ctrl+Shift+Z)", <Redo2 />, redo, !future.current.length)}
             {tool("Copy (Ctrl+C)", <Copy />, actions.copy, !selected.length)}{tool("Paste (Ctrl+V)", <ClipboardPaste />, actions.paste)}{tool("Duplicate (Ctrl+D)", <CopyPlus />, actions.duplicate, !selected.length)}
             {tool("Delete (Del)", <Trash2 />, actions.remove, !anySelected)}{tool("Tidy up the layout", <LayoutTemplate />, actions.layout)}
+            <span className="mx-1 my-1.5 w-px shrink-0 bg-line-strong" aria-hidden />
+            {player.playing ? tool("Stop playing", <CircleStop />, endRun) : isGated(graph) ? <Menu trigger={<Button variant="ghost" size="iconSm" aria-label="Play the flow" disabled={!s.nodes.length}><Route /></Button>} header="Play it as someone who…" items={SCENARIOS.map((x) => ({ label: { new: "follows after being asked", follower: "already follows", never: "never follows", error: "cannot be checked" }[x.value], icon: <Play />, onSelect: () => playDraft(x.value) }))} /> : tool("Play the flow", <Route />, () => playDraft("follower"), !s.nodes.length)}
             {!wide && tool("Step, preview and problems", <PencilLine />, () => setDrawer("panel"))}
           </div>
+          {player.playing && (
+            <div role="status" className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-line-strong bg-card px-3.5 py-2.5 text-sm shadow-pop max-lg:bottom-28">
+              <span className="min-w-0 flex-1"><span className="block truncate font-medium">{player.finished ? (runId ? `This conversation: ${real.data?.status ?? "finished"}` : "The path is complete") : spec(s.nodes.find((n) => n.id === player.node)?.data.kind ?? "")?.label}</span>
+                <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-raised"><span className="block h-full rounded-full bg-gold transition-[width] duration-300" style={{ width: `${(100 * player.at) / player.total}%` }} /></span></span>
+              <span className="text-xs tabular-nums text-muted">{player.at} / {player.total}</span><Button size="sm" variant="ghost" onClick={endRun}>Close</Button>
+            </div>)}
           {!s.nodes.length && <p className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center text-muted">Add a trigger to begin, then connect it to an action.</p>}
         </div>
         {wide && <aside className="w-80 shrink-0 border-l border-line bg-sidebar xl:w-[22rem]">{side}</aside>}
@@ -280,7 +310,7 @@ function Canvas({ initial, catalog }: { initial: Automation; catalog: Catalog })
           remember(); const next = toFlow(x.graph); setS(next); adopt({ ...x, has_unpublished_changes: true }); setIssues(x.issues ?? []); setSaved({ graph: JSON.stringify(toGraph(next)), logic: logicOf(x.graph), name }); setDrawer("");
         }} />
       </Drawer>
-    </div>
+    </div></RunContext.Provider>
   );
 }
 
@@ -291,7 +321,7 @@ function Palette({ catalog, onAdd }: { catalog: Catalog; onAdd: (kind: string) =
         <ul>{catalog.nodes.filter((n) => groupOf(n.type) === g).map((n) => {
           const Icon = iconOf(n.type);
           return <li key={n.type}><button type="button" draggable onDragStart={(e) => { e.dataTransfer.setData("application/victorflow", n.type); e.dataTransfer.effectAllowed = "copy"; }} onClick={() => onAdd(n.type)}
-            className="flex w-full cursor-grab items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-muted hover:bg-raised hover:text-text"><Icon className={cn("size-4 shrink-0", g === "Trigger" ? "text-copper-ink" : "text-gold-ink")} aria-hidden />{n.label}</button></li>;
+            className="flex w-full cursor-grab items-center gap-2.5 rounded-lg px-2 py-2 text-left text-sm text-muted transition-colors hover:bg-raised hover:text-text active:cursor-grabbing"><Icon className={cn("size-4 shrink-0", g === "Trigger" ? "text-copper-ink" : g === "Condition" ? "text-info" : "text-gold-ink")} aria-hidden />{n.label}</button></li>;
         })}</ul></section>))}</div>
   );
 }
