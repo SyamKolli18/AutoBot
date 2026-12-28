@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { Segmented } from "@/components/ui/display";
 import type { Graph, GraphNode } from "@/lib/types";
@@ -6,13 +7,19 @@ import { cn } from "@/lib/utils";
 export type Bubble = { from: "bot" | "user" | "public" | "note"; text: string; buttons?: string[]; node?: string };
 export type Scenario = "follower" | "new" | "never" | "error";
 
-/** Walks the draft the way the engine would and returns the conversation one kind of person sees. */
-export function walk(graph: Graph, scenario: Scenario): Bubble[] {
+/** One step of a run: the node, and the output it left through. */
+export type Hop = { node: string; handle: string | null };
+
+export const walk = (graph: Graph, scenario: Scenario): Bubble[] => trace(graph, scenario).bubbles;
+
+/** Walks the draft the way the engine would and returns the conversation one kind of person sees, and the path it took. */
+export function trace(graph: Graph, scenario: Scenario): { bubbles: Bubble[]; path: Hop[] } {
+  const path: Hop[] = [];
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const next = (id: string, handle: string) => graph.edges.find((e) => e.source === id && e.sourceHandle === handle)?.target;
   const out: Bubble[] = [];
   let node: GraphNode | undefined = graph.nodes.find((n) => n.type.startsWith("trigger."));
-  if (!node) return [{ from: "note", text: "Add a trigger to see the conversation." }];
+  if (!node) return { bubbles: [{ from: "note", text: "Add a trigger to see the conversation." }], path };
   let checks = 0;
   let follow: "FOLLOWING" | "NOT_FOLLOWING" | "UNKNOWN" = "UNKNOWN";
   const seen = new Map<string, number>();
@@ -49,40 +56,46 @@ export function walk(graph: Graph, scenario: Scenario): Bubble[] {
       const yes = kind === "condition.following" ? follow === "FOLLOWING" : kind === "condition.not_following" ? follow === "NOT_FOLLOWING" : kind === "condition.follow_unknown" ? follow === "UNKNOWN" : ["condition.window_open", "condition.keyword", "condition.media"].includes(kind);
       handle = String(yes);
     } else if (kind === "action.delay") out.push({ from: "note", text: `Waits ${c.seconds < 120 ? `${c.seconds} seconds` : `${Math.round(c.seconds / 60)} minutes`}`, node: id });
-    else if (kind === "action.end") break;
+    else if (kind === "action.end") { path.push({ node: id, handle: null }); break; }
     const target = next(id, handle);
+    path.push({ node: id, handle: target ? handle : null });
     node = target ? nodes.get(target) : undefined;
   }
-  return out;
+  return { bubbles: out, path };
 }
 
-export function ConversationPreview({ graph, username = "youraccount", onSelect, className }: { graph: Graph; username?: string; onSelect?: (node: string) => void; className?: string }) {
+export const SCENARIOS: { value: Scenario; label: string }[] = [{ value: "new", label: "Follows later" }, { value: "follower", label: "Follower" }, { value: "never", label: "Never" }, { value: "error", label: "Check fails" }];
+export const isGated = (graph: Graph) => graph.nodes.some((n) => n.type === "action.verify_follower");
+
+export function ConversationPreview({ graph, username = "youraccount", onSelect, className, active }: { graph: Graph; username?: string; onSelect?: (node: string) => void; className?: string; active?: string }) {
   const [scenario, setScenario] = useState<Scenario>("new");
-  const gated = graph.nodes.some((n) => n.type === "action.verify_follower");
+  const gated = isGated(graph);
   const bubbles = useMemo(() => walk(graph, gated ? scenario : "follower"), [graph, scenario, gated]);
   return (
     <div className={cn("space-y-3", className)}>
-      {gated && <Segmented label="Person" value={scenario} onChange={setScenario} options={[{ value: "new", label: "Follows later" }, { value: "follower", label: "Follower" }, { value: "never", label: "Never" }, { value: "error", label: "Check fails" }]} />}
+      {gated && <Segmented label="Person" value={scenario} onChange={setScenario} options={SCENARIOS} />}
       <div className="overflow-hidden rounded-2xl border border-line bg-bg">
-        <div className="flex items-center gap-2.5 border-b border-line px-4 py-3 text-sm"><span className="grid size-7 place-items-center rounded-full bg-raised text-xs font-semibold text-gold-ink">{username[0]?.toUpperCase()}</span><span className="font-medium">{username}</span></div>
-        <div className="max-h-[34rem] space-y-2.5 overflow-y-auto p-4 text-sm">
-          {bubbles.map((b, i) => <Bubbles key={i} b={b} onClick={onSelect && b.node ? () => onSelect(b.node!) : undefined} />)}
+        <div className="flex items-center gap-2.5 border-b border-line bg-card px-4 py-3 text-sm"><Avatar name={username} /><span className="font-medium">{username}</span></div>
+        <div role="log" aria-label="Conversation preview" tabIndex={0} className="max-h-[34rem] space-y-2.5 overflow-y-auto p-4 text-sm">
+          {bubbles.map((b, i) => <Bubbles key={`${scenario}${i}`} b={b} lit={!!active && b.node === active} onClick={onSelect && b.node ? () => onSelect(b.node!) : undefined} />)}
         </div>
       </div>
     </div>
   );
 }
 
-function Bubbles({ b, onClick }: { b: Bubble; onClick?: () => void }) {
+export const Avatar = ({ name, className = "size-7 text-xs" }: { name: string; className?: string }) => <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full border border-line-strong bg-raised font-semibold text-gold-ink", className)}>{name[0]?.toUpperCase()}</span>;
+
+function Bubbles({ b, onClick, lit }: { b: Bubble; onClick?: () => void; lit: boolean }) {
   if (b.from === "note") return <p className="py-0.5 text-center text-xs text-faint">{b.text}</p>;
   if (b.from === "public") return <p className="rounded-lg border border-line px-3 py-2"><span className="text-faint">Comment: </span>{b.text}</p>;
   const mine = b.from === "user";
   return (
-    <div className={cn("flex", mine ? "justify-end" : "justify-start")}>
-      <div onClick={onClick} className={cn("max-w-[85%] overflow-hidden rounded-2xl", mine ? "rounded-br-md bg-copper text-[#150d06]" : "rounded-bl-md bg-raised", onClick && "cursor-pointer")}>
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+      <div onClick={onClick} className={cn("max-w-[85%] overflow-hidden rounded-2xl transition-shadow", mine ? "rounded-br-md bg-bubble text-[#150d06]" : "rounded-bl-md bg-raised", lit && "ring-2 ring-gold", onClick && "cursor-pointer")}>
         <p className="whitespace-pre-wrap break-words px-3.5 py-2.5">{b.text || "Empty message"}</p>
         {b.buttons?.map((t, i) => <p key={i} className="border-t border-line-strong px-3.5 py-2 text-center font-medium text-gold-ink">{t}</p>)}
       </div>
-    </div>
+    </motion.div>
   );
 }
