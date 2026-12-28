@@ -196,7 +196,7 @@ erDiagram
 | **Three follow states** | `UNKNOWN` is its own state. An API error is neither "following" nor "not following" |
 | **The gate is in the send step** | A badly wired flow still cannot release a protected resource |
 | **Two schemas, one engine** | Simulation runs the production code, but has no code path to the real Instagram |
-| **3D only where it explains** | The scene loads on the public page and the sign-in only. Without WebGL or with reduced motion, a still picture takes its place |
+| **3D only where it explains** | The scene loads on the public page and the sign-in only. Without a graphics card, on a slow device or with reduced motion, a still picture takes its place |
 | **Immutable versions** | People in the middle of a conversation finish the version they started |
 
 ## Security

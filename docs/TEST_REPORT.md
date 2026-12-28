@@ -11,8 +11,8 @@ Version 1.1.0-beta.1, 28 December 2026, on Windows 11 with Python 3.12, Node.js 
 | Check | Result |
 | --- | --- |
 | Backend tests (Pytest) | PASS, 161 of 161 |
-| Dashboard unit tests (Vitest, Testing Library) | PASS, 34 of 34 |
-| Browser tests (Playwright in Edge, desktop and phone size) | PASS, 38 of 38 |
+| Dashboard unit tests (Vitest, Testing Library) | PASS, 35 of 35 |
+| Browser tests (Playwright in Edge, desktop and phone size) | PASS, 39 of 39 |
 | Python style (Ruff), TypeScript check, production build | PASS |
 | Accessibility (axe, WCAG 2.1 A and AA rules, 13 screens in both themes) | PASS, no findings |
 | Known vulnerabilities in packages (npm audit) | PASS, none found |
@@ -83,7 +83,7 @@ Measured on one laptop with Intel UHD graphics and a 165 Hz screen, in Edge, aga
 | Dashboard | 164 | 0.7 s | 0.005 | 371 KB |
 | Simulator | 165 | 0.6 s | 0.000 | 248 KB |
 
-Starting the 3D scene for the first time blocked the main thread for up to 1.1 seconds in total, after the text was visible. Scrolling had single frames of up to 0.19 seconds.
+Computers without a graphics card get a still picture instead of the 3D scene. So does any device that stays under 20 frames per second. Starting the 3D scene for the first time blocked the main thread for up to 1.1 seconds in total, after the text was visible. Scrolling had single frames of up to 0.19 seconds.
 
 ## Not covered
 

@@ -10,6 +10,7 @@ Problems found by testing, and fixed before publishing:
 - The search ran the wrong command when a fuzzy match came first
 - Hidden form elements made the whole window scroll, not only the page
 - With reduced motion, parts of the public page stayed invisible until scrolled to
+- On a computer without a graphics card the 3D scene ran on the processor and froze the sign-in for seconds. GitHub Actions found this one. Such computers now get a still picture
 - Scripts were sent uncompressed: 1,976 KB became 594 KB on the public page
 
 Measurements are in the [test report](docs/TEST_REPORT.md#performance).
