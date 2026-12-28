@@ -55,7 +55,7 @@ class SecurityMiddleware:
                 if self.production:
                     extra["strict-transport-security"] = "max-age=31536000; includeSubDomains"
                 if not path.startswith("/assets/"):
-                    extra["cache-control"] = "no-store"
+                    extra["cache-control"] = "public, max-age=86400" if path.startswith("/brand/") and status == 200 else "no-store"
                 present = {k.lower() for k, _ in message["headers"]}
                 message = {**message, "headers": [*message["headers"], *((k.encode(), v.encode()) for k, v in extra.items() if k.encode() not in present)]}
             await send(message)
