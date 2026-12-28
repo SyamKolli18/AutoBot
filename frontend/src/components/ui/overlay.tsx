@@ -7,17 +7,17 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactEle
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
-const veil = "fixed inset-0 z-50 bg-black/65 data-[state=open]:animate-in";
+const veil = "veil fixed inset-0 z-50";
 
 export function Dialog({ open, onOpenChange, title, description, children, wide }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children: ReactNode; wide?: boolean }) {
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className={veil} />
-        <D.Content {...(description ? {} : { "aria-describedby": undefined })} className={cn("fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-line bg-card shadow-2xl", wide ? "max-w-3xl" : "max-w-lg")}>
+        <D.Content {...(description ? {} : { "aria-describedby": undefined })} className={cn("modal fixed inset-0 z-50 m-auto flex h-fit max-h-[90dvh] w-[calc(100vw-2rem)] flex-col rounded-2xl border border-line-strong bg-card shadow-pop", wide ? "max-w-3xl" : "max-w-lg")}>
           <header className="flex items-start justify-between gap-4 border-b border-line p-5">
             <div>
-              <D.Title className="font-display text-lg font-semibold">{title}</D.Title>
+              <D.Title className="text-lg font-semibold">{title}</D.Title>
               {description && <D.Description className="mt-1 text-sm text-muted">{description}</D.Description>}
             </div>
             <D.Close asChild><Button variant="ghost" size="iconSm" aria-label="Close"><X /></Button></D.Close>
@@ -34,9 +34,9 @@ export function Drawer({ open, onOpenChange, title, children, side = "right" }: 
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className={veil} />
-        <D.Content aria-describedby={undefined} className={cn("fixed inset-y-0 z-50 flex w-[min(26rem,92vw)] flex-col border-line bg-card shadow-2xl", side === "right" ? "right-0 border-l" : "left-0 border-r")}>
+        <D.Content aria-describedby={undefined} className={cn("fixed inset-y-0 z-50 flex w-[min(26rem,92vw)] flex-col border-line-strong bg-card shadow-pop", side === "right" ? "drawer-right right-0 border-l" : "drawer-left left-0 border-r")}>
           <header className="flex items-center justify-between border-b border-line p-4">
-            <D.Title className="font-display text-lg font-semibold">{title}</D.Title>
+            <D.Title className="text-lg font-semibold">{title}</D.Title>
             <D.Close asChild><Button variant="ghost" size="iconSm" aria-label="Close"><X /></Button></D.Close>
           </header>
           <div className="flex-1 overflow-y-auto">{children}</div>
@@ -61,8 +61,8 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       <Alert.Root open={!!ask} onOpenChange={(o) => !o && close(false)}>
         <Alert.Portal>
           <Alert.Overlay className={veil} />
-          <Alert.Content className="fixed left-1/2 top-1/2 z-[60] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-card p-6 shadow-2xl">
-            <Alert.Title className="font-display text-lg font-semibold">{ask?.title}</Alert.Title>
+          <Alert.Content className="modal fixed inset-0 z-[60] m-auto h-fit w-[calc(100vw-2rem)] max-w-md rounded-2xl border border-line-strong bg-card p-6 shadow-pop">
+            <Alert.Title className="text-lg font-semibold">{ask?.title}</Alert.Title>
             <Alert.Description asChild><div className="mt-2 text-sm text-muted">{ask?.body}</div></Alert.Description>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
               <Alert.Cancel asChild><Button>Cancel</Button></Alert.Cancel>
@@ -81,10 +81,10 @@ export function Menu({ trigger, items, header }: { trigger: ReactElement; items:
     <M.Root>
       <M.Trigger asChild>{trigger}</M.Trigger>
       <M.Portal>
-        <M.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-line-strong bg-raised p-1 shadow-xl">
+        <M.Content align="end" sideOffset={6} className="popover z-50 min-w-52 rounded-xl border border-line-strong bg-raised p-1 shadow-pop">
           {header && <div className="border-b border-line px-3 py-2 text-sm">{header}</div>}
           {items.map((i) => (
-            <M.Item key={i.label} disabled={i.disabled} onSelect={i.onSelect} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-line data-[disabled]:opacity-45 [&_svg]:size-4", i.danger && "text-bad-ink")}>
+            <M.Item key={i.label} disabled={i.disabled} onSelect={i.onSelect} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm outline-none data-[disabled]:cursor-not-allowed data-[highlighted]:bg-hover data-[disabled]:opacity-45 [&_svg]:size-4", i.danger && "text-bad-ink")}>
               {i.icon}{i.label}
             </M.Item>
           ))}
@@ -98,7 +98,7 @@ export function Tip({ text, children, side }: { text: string; children: ReactEle
   return (
     <T.Root>
       <T.Trigger asChild>{children}</T.Trigger>
-      <T.Portal><T.Content side={side} sideOffset={6} className="z-[80] max-w-64 rounded-lg border border-line-strong bg-raised px-2.5 py-1.5 text-xs shadow-lg">{text}</T.Content></T.Portal>
+      <T.Portal><T.Content side={side} sideOffset={6} className="popover z-[80] max-w-64 rounded-lg border border-line-strong bg-raised px-2.5 py-1.5 text-xs shadow-pop">{text}</T.Content></T.Portal>
     </T.Root>
   );
 }
