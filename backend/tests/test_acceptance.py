@@ -34,7 +34,7 @@ def test_02_non_follower_gets_a_follow_request(sim):
     last = sim.received(STRANGER)[-1]
     assert "one step away" in last["text"]
     assert [b["title"] for b in last["buttons"]] == ["FOLLOW NOW", "I HAVE FOLLOWED ✅"]
-    assert last["buttons"][0]["url"] == "https://www.instagram.com/victorflow_demo/"
+    assert last["buttons"][0]["url"] == "https://www.instagram.com/autobot_demo/"
     assert sim.links(STRANGER) == []
 
 

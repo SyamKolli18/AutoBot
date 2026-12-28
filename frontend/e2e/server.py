@@ -1,4 +1,4 @@
-"""Starts VictorFlow for browser tests: fresh database, random secrets, nothing shared with your own data.
+"""Starts AutoBot for browser tests: fresh database, random secrets, nothing shared with your own data.
 
 Needs a running PostgreSQL (scripts/local_db.py start, or TEST_DATABASE_URL). The database is dropped when the server stops or on the next start.
 """

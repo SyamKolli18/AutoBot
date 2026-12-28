@@ -42,7 +42,7 @@ def ensure_sim_account(db: Session) -> InstagramAccount:
     if account:
         return account
     at = now(db)
-    account = InstagramAccount(id=uuid.uuid4(), ig_user_id=SIM_ACCOUNT_IG_ID, username="victorflow_demo", name="VictorFlow Demo", account_type="Media_Creator", followers_count=1200,
+    account = InstagramAccount(id=uuid.uuid4(), ig_user_id=SIM_ACCOUNT_IG_ID, username="autobot_demo", name="AutoBot Demo", account_type="Media_Creator", followers_count=1200,
                                status="connected", capabilities={}, subscribed_fields=["comments", "messages"], last_api_ok_at=at)
     db.add(account)
     db.flush()

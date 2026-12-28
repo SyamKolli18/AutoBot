@@ -1,4 +1,4 @@
-"""Back up or restore the VictorFlow database (schemas core, live and sim).
+"""Back up or restore the AutoBot database (schemas core, live and sim).
 
 python scripts/backup.py                          writes backups/victorflow-<time>.dump
 python scripts/backup.py --restore FILE --yes     replaces the data in DATABASE_URL with the backup
@@ -35,7 +35,7 @@ def main() -> None:
     if not source.is_file():
         sys.exit("Backup file not found.")
     if "--yes" not in args:
-        sys.exit("This replaces everything in the database. Stop VictorFlow first, then add --yes to continue.")
+        sys.exit("This replaces everything in the database. Stop AutoBot first, then add --yes to continue.")
     # One transaction: if anything fails, the database stays as it was.
     result: subprocess.CompletedProcess = local_db.run("pg_restore", "--clean", "--if-exists", "--no-owner", "--no-privileges", "--single-transaction", f"--dbname={url}", str(source), check=False)
     sys.exit("The restore failed and nothing was changed." if result.returncode else print("Restored."))

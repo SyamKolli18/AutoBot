@@ -1,4 +1,4 @@
-# Installs VictorFlow on Windows. Safe to run again: it never overwrites .env or the database.
+# Installs AutoBot on Windows. Safe to run again: it never overwrites .env or the database.
 #   powershell -ExecutionPolicy Bypass -File setup.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -31,5 +31,5 @@ Invoke-Step "Creating .env" { & $python scripts\generate_secrets.py }
 Invoke-Step "Starting the database" { & $python scripts\local_db.py start }
 Push-Location backend
 try { Invoke-Step "Preparing the database" { & $python -m alembic upgrade head } } finally { Pop-Location }
-Write-Host "`nVictorFlow is installed. Start it with start.bat" -ForegroundColor Green
+Write-Host "`nAutoBot is installed. Start it with start.bat" -ForegroundColor Green
 Write-Host "The first page asks for a setup token. It is the SETUP_TOKEN line in the .env file."

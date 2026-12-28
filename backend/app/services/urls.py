@@ -1,4 +1,4 @@
-"""Validation for owner-supplied links. VictorFlow never fetches these URLs itself."""
+"""Validation for owner-supplied links. AutoBot never fetches these URLs itself."""
 from __future__ import annotations
 
 import ipaddress

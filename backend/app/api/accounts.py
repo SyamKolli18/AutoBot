@@ -70,7 +70,7 @@ def checklist(ws: Workspace, db, a: InstagramAccount) -> list[dict]:
     else:
         g = perms.get("instagram_business_manage_comments")
         add("comments", "Comment access", "fail" if g is False else "warn",
-            "No comment webhook yet. Meta requires Advanced Access for comment webhooks. " + (f"Until then VictorFlow checks for comments every {prefs.comment_poll_seconds} seconds." if polling else "Comment polling is off, so comments will be missed."))
+            "No comment webhook yet. Meta requires Advanced Access for comment webhooks. " + (f"Until then AutoBot checks for comments every {prefs.comment_poll_seconds} seconds." if polling else "Comment polling is off, so comments will be missed."))
     perm("messaging", "Messaging access", "instagram_business_manage_messages")
     perm("follower", "Follower verification", "instagram_business_manage_messages", " Works after the person messages you or taps a button.")
     add("last_api", "Last successful API request", "ok" if a.last_api_ok_at and at - a.last_api_ok_at < timedelta(hours=3) else "warn", a.last_api_ok_at.isoformat() if a.last_api_ok_at else "None yet")
