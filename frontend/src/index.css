@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@xyflow/react/dist/style.css";
+
+@custom-variant dark (&:not(.light *));
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a; --sidebar: #121212; --card: #1c1917; --raised: #262220; --line: #35302b; --line-strong: #4a433b;
+  --text: #f5f0e8; --muted: #b3a998; --faint: #8f8576;
+  --gold: #d4af37; --gold-ink: #d4af37; --on-gold: #17130a; --copper: #b87333; --copper-ink: #d59a63;
+  --ok: #22c55e; --bad: #ef4444; --bad-ink: #f87171; --warn: #f0a63c; --info: #7db3ee;
+  --chart-1: #b8901c; --chart-2: #3987e5; --chart-3: #c9507f;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f6f3ed; --sidebar: #fffdf9; --card: #ffffff; --raised: #f1ece3; --line: #e2dbcf; --line-strong: #cbc1b0;
+  --text: #1c1917; --muted: #5f574c; --faint: #756c5f;
+  --gold: #d4af37; --gold-ink: #7d5e00; --on-gold: #17130a; --copper: #b87333; --copper-ink: #8c4f1d;
+  --ok: #12813c; --bad: #dc2626; --bad-ink: #b91c1c; --warn: #9a5b00; --info: #1d5fa8;
+  --chart-1: #a67c00; --chart-2: #2a78d6; --chart-3: #c2417c;
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-sidebar: var(--sidebar); --color-card: var(--card); --color-raised: var(--raised); --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-text: var(--text); --color-muted: var(--muted); --color-faint: var(--faint); --color-gold: var(--gold); --color-gold-ink: var(--gold-ink); --color-on-gold: var(--on-gold);
+  --color-copper: var(--copper); --color-copper-ink: var(--copper-ink); --color-ok: var(--ok); --color-bad: var(--bad); --color-bad-ink: var(--bad-ink); --color-warn: var(--warn); --color-info: var(--info);
+  --font-sans: "Figtree Variable", "Noto Sans Telugu", "Nirmala UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", "Nirmala UI", system-ui, sans-serif;
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html, body, #root { height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button, [role="button"], select, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  ::placeholder { color: var(--faint); opacity: 1; }
+}
+
+.react-flow { --xy-background-color: var(--bg); --xy-minimap-background-color: var(--card); --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg) 70%, transparent); --xy-edge-stroke: var(--line-strong); --xy-edge-stroke-selected: var(--gold); --xy-controls-button-background-color: var(--card); --xy-controls-button-background-color-hover: var(--raised); --xy-controls-button-color: var(--text); --xy-controls-button-color-hover: var(--text); --xy-controls-button-border-color: var(--line); --xy-attribution-background-color: transparent; }
+.react-flow__attribution, .react-flow__attribution a { color: var(--faint); }
+.react-flow__handle { width: 12px; height: 12px; border: 2px solid var(--card); background: var(--copper); }
+.react-flow__handle::after { content: ""; position: absolute; inset: -8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
