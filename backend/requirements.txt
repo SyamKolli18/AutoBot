@@ -31,7 +31,7 @@ dnspython==2.9.2
     # via email-validator
 email-validator==2.4.0
     # via pydantic
-fastapi==0.168.5
+fastapi==0.170.1
     # via -r requirements.in
 h11==0.16.0
     # via
@@ -52,15 +52,15 @@ markupsafe==3.0.4
     # via mako
 opentelemetry-api==1.46.2
     # via fastapi
-psycopg==3.3.11
+psycopg[binary,pool]==3.3.11
     # via -r requirements.in
-psycopg-binary==3.3.11 ; implementation_name != 'pypy'
+psycopg-binary==3.3.11
     # via psycopg
 psycopg-pool==3.3.4
     # via psycopg
-pycparser==3.12 ; implementation_name != 'PyPy'
+pycparser==3.12
     # via cffi
-pydantic==2.14.4
+pydantic[email]==2.14.4
     # via
     #   -r requirements.in
     #   fastapi
@@ -86,16 +86,13 @@ starlette==1.11.2
 typing-extensions==4.16.0
     # via
     #   alembic
-    #   anyio
     #   fastapi
     #   opentelemetry-api
-    #   psycopg
     #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   pydantic-settings
     #   sqlalchemy
-    #   starlette
     #   typing-inspection
 typing-inspection==0.4.5
     # via
@@ -103,8 +100,6 @@ typing-inspection==0.4.5
     #   pydantic
     #   pydantic-settings
 tzdata==2026.6
-    # via
-    #   -r requirements.in
-    #   psycopg
+    # via -r requirements.in
 uvicorn==0.58.0
     # via -r requirements.in

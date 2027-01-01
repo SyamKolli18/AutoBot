@@ -17,8 +17,10 @@ argon2-cffi-bindings==26.2.0
     # via argon2-cffi
 boolean-py==5.0
     # via license-expression
-cachecontrol==0.15.0
-    # via pip-audit
+cachecontrol[filecache]==0.15.0
+    # via
+    #   cachecontrol
+    #   pip-audit
 certifi==2026.11.20
     # via
     #   httpcore
@@ -32,8 +34,6 @@ charset-normalizer==3.5.3
     # via requests
 click==8.5.1
     # via uvicorn
-colorama==0.4.6 ; sys_platform == 'win32'
-    # via pytest
 cryptography==51.0.1
     # via -r requirements.in
 cyclonedx-python-lib==11.14.0
@@ -46,7 +46,7 @@ email-validator==2.4.0
     # via pydantic
 execnet==2.1.2
     # via pytest-xdist
-fastapi==0.168.5
+fastapi==0.170.1
     # via -r requirements.in
 fasteners==0.20
     # via pixeltable-pgserver
@@ -89,8 +89,6 @@ packaging==26.4
     #   pip-audit
     #   pip-requirements-parser
     #   pytest
-pip==26.3.1
-    # via pip-api
 pip-api==0.0.35
     # via pip-audit
 pip-audit==2.10.1
@@ -109,17 +107,17 @@ pluggy==1.7.0
     #   pytest-xdist
 psutil==7.2.2
     # via pixeltable-pgserver
-psycopg==3.3.11
+psycopg[binary,pool]==3.3.11
     # via -r requirements.in
-psycopg-binary==3.3.11 ; implementation_name != 'pypy'
+psycopg-binary==3.3.11
     # via psycopg
 psycopg-pool==3.3.4
     # via psycopg
 py-serializable==2.2.0
     # via cyclonedx-python-lib
-pycparser==3.12 ; implementation_name != 'PyPy'
+pycparser==3.12
     # via cffi
-pydantic==2.14.4
+pydantic[email]==2.14.4
     # via
     #   -r requirements.in
     #   fastapi
@@ -171,18 +169,14 @@ tomli-w==1.2.0
 typing-extensions==4.16.0
     # via
     #   alembic
-    #   anyio
-    #   cyclonedx-python-lib
     #   fastapi
     #   opentelemetry-api
     #   pixeltable-pgserver
-    #   psycopg
     #   psycopg-pool
     #   pydantic
     #   pydantic-core
     #   pydantic-settings
     #   sqlalchemy
-    #   starlette
     #   typing-inspection
 typing-inspection==0.4.5
     # via
@@ -190,9 +184,7 @@ typing-inspection==0.4.5
     #   pydantic
     #   pydantic-settings
 tzdata==2026.6
-    # via
-    #   -r requirements.in
-    #   psycopg
+    # via -r requirements.in
 urllib3==2.8.1
     # via requests
 uvicorn==0.58.0
